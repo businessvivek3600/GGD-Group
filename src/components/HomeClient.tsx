@@ -63,36 +63,48 @@ const WHY_CHOOSE_ITEMS = [
     title: "Single-Point Accountability",
     description:
       "One dedicated construction partner overseeing design coordination, engineering, trades, and final commissioning.",
+    image: "/images/why-accountability.jpg",
+    tag: "AU · Project Delivery",
   },
   {
     icon: FileCheck2,
     title: "Transparent Scope & Quoting",
     description:
       "Itemised proposals, clear milestone schedules, and proactive variation management with no hidden surprises.",
+    image: "/images/why-quoting.jpg",
+    tag: "QLD · Fixed Scope",
   },
   {
     icon: HardHat,
     title: "Strict Site Safety Culture",
     description:
       "Comprehensive Safe Work Method Statements (SWMS), regular site audits, and full Queensland WHS compliance.",
+    image: "/images/why-safety.jpg",
+    tag: "WHS · SWMS Standards",
   },
   {
     icon: Compass,
     title: "Architectural Precision",
     description:
       "Refined structural execution and crisp detailing across concrete, steel, glazing, and bespoke interior finishes.",
+    image: "/images/why-precision.jpg",
+    tag: "NCC · Craftsmanship",
   },
   {
     icon: Clock,
     title: "Disciplined Programme Control",
     description:
       "Proactive trade sequencing and material procurement designed to protect timelines and deliver on schedule.",
+    image: "/images/why-programme.jpg",
+    tag: "SEQ · On-Schedule",
   },
   {
     icon: CheckCircle2,
     title: "Built for Queensland Conditions",
     description:
       "Materials, drainage, and structural envelopes engineered for South East Queensland's climate and soil profiles.",
+    image: "/images/why-queensland.jpg",
+    tag: "Park Ridge · QLD 4125",
   },
 ];
 
@@ -603,23 +615,39 @@ export function HomeClient({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WHY_CHOOSE_ITEMS.map((item) => {
+            {WHY_CHOOSE_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="bg-[#191C21] border border-white/10 hover:border-[#C59D3F]/60 p-7 transition-colors"
+                  className="group bg-[#191C21] border border-white/10 hover:border-[#C59D3F]/70 overflow-hidden transition-all duration-300 flex flex-col"
                 >
-                  <Icon
-                    className="w-6 h-6 text-[#C59D3F]"
-                    strokeWidth={1.5}
-                  />
-                  <h3 className="mt-5 text-sm font-semibold uppercase tracking-[0.16em] text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-sm text-white/65 leading-relaxed">
-                    {item.description}
-                  </p>
+                  <div className="relative aspect-[16/9] overflow-hidden bg-[#141517]">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#191C21] via-[#191C21]/30 to-transparent" />
+                    <span className="absolute top-3 left-3 bg-[#141517]/85 backdrop-blur-sm border border-[#C59D3F]/40 text-[#DFC276] text-[9px] font-semibold uppercase tracking-[0.18em] px-2.5 py-1">
+                      {item.tag}
+                    </span>
+                    <span className="absolute top-3 right-3 font-display text-lg text-white/80">
+                      0{idx + 1}
+                    </span>
+                    <div className="absolute bottom-3 left-5 w-10 h-10 bg-[#141517] border border-[#C59D3F]/60 flex items-center justify-center shadow-lg">
+                      <Icon className="w-5 h-5 text-[#DFC276]" strokeWidth={1.6} />
+                    </div>
+                  </div>
+                  <div className="p-6 pt-4 flex-1 flex flex-col">
+                    <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white group-hover:text-[#DFC276] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm text-white/65 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
               );
             })}
