@@ -54,17 +54,26 @@ export const metadata: Metadata = {
   openGraph: {
     title: "GGD GROUP PTY LTD — Built Brick by Brick. Crafted to Last.",
     description:
-      "Architectural bricklaying, blockwork, and masonry craftsmanship in Park Ridge QLD 4125, Australia.",
+      "Specialist bricklaying, blockwork, brick veneer, architectural brickwork, boundary walls, repointing and masonry repairs across Park Ridge, Logan and Greater Brisbane, Queensland.",
     url: SITE_URL,
     siteName: "GGD GROUP PTY LTD",
     type: "website",
     locale: "en_AU",
+    images: [
+      {
+        url: `${SITE_URL}/images/ggd-residence-dusk.jpg`,
+        width: 1200,
+        height: 630,
+        alt: "GGD GROUP PTY LTD — Luxury Australian Brick Residence & Masonry Craftsmanship",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "GGD GROUP PTY LTD | Bricklaying & Masonry Craftsmanship",
     description:
-      "Built Brick by Brick. Crafted to Last. Residential and commercial bricklaying & masonry in Queensland.",
+      "Built Brick by Brick. Crafted to Last. Residential and commercial bricklaying, blockwork & masonry in Park Ridge QLD 4125, Australia.",
+    images: [`${SITE_URL}/images/ggd-residence-dusk.jpg`],
   },
 };
 
