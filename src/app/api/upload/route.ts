@@ -38,6 +38,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Vercel serverless filesystem is read-only under public/
+    if (process.env.VERCEL) {
+      if (buffer.length > 2 * 1024 * 1024) {
+        return NextResponse.json(
+          { error: "On serverless hosting, uploaded images must be 2MB or smaller." },
+          { status: 400 }
+        );
+      }
+      const dataUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: dataUrl }, { status: 201 });
+    }
+
     const uploadDir = path.join(process.cwd(), "public", "uploads");
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
@@ -45,7 +59,6 @@ export async function POST(req: NextRequest) {
 
     const filename = `ggd-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
     const filepath = path.join(uploadDir, filename);
-    const buffer = Buffer.from(await file.arrayBuffer());
     fs.writeFileSync(filepath, buffer);
 
     return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });

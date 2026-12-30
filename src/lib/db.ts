@@ -4,7 +4,10 @@ import crypto from "node:crypto";
 import { DatabaseSchema, Project, Service, SiteContent } from "./types";
 import { hashPassword } from "./auth";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const BUNDLED_DB_FILE = path.join(process.cwd(), "data", "ggd-db.json");
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "ggd-data")
+  : path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "ggd-db.json");
 
 const DEFAULT_SITE_CONTENT: SiteContent = {
@@ -374,8 +377,12 @@ function ensureDbFile(): void {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
   if (!fs.existsSync(DB_FILE)) {
-    const initial = createDefaultDb();
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf8");
+    if (process.env.VERCEL && fs.existsSync(BUNDLED_DB_FILE)) {
+      fs.copyFileSync(BUNDLED_DB_FILE, DB_FILE);
+    } else {
+      const initial = createDefaultDb();
+      fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), "utf8");
+    }
   }
 }
 
