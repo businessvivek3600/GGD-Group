@@ -566,25 +566,39 @@ export function HomeClient({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#E6E0D3]">
-            {services.map((service) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {services.map((service, idx) => (
               <div
                 key={service.id}
-                className="group bg-[#FCFBF8] hover:bg-white border-r border-b border-[#E6E0D3] p-7 flex flex-col justify-between transition-colors"
+                className="group bg-white border border-[#E6E0D3] hover:border-[#C59D3F] overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_14px_34px_rgba(20,21,23,0.07)]"
               >
                 <div>
-                  <div className="w-11 h-11 border border-[#E6E0D3] group-hover:border-[#C59D3F] group-hover:bg-[#141517] group-hover:text-[#C59D3F] flex items-center justify-center text-[#141517] transition-colors">
-                    <ServiceIcon name={service.icon} className="w-5 h-5" />
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#141517]">
+                    <img
+                      src={service.imageUrl}
+                      alt={service.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#141517]/55 via-transparent to-transparent" />
+                    <span className="absolute top-3 right-3 bg-[#141517]/80 backdrop-blur-sm text-[#DFC276] text-[10px] font-semibold tracking-[0.18em] px-2 py-0.5">
+                      0{idx + 1}
+                    </span>
+                    <div className="absolute bottom-3 left-3 w-9 h-9 bg-[#FCFBF8]/95 border border-[#C59D3F]/50 group-hover:bg-[#141517] group-hover:text-[#DFC276] flex items-center justify-center text-[#141517] transition-colors shadow-sm">
+                      <ServiceIcon name={service.icon} className="w-4 h-4" />
+                    </div>
                   </div>
-                  <h3 className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-[#141517]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-3 text-sm text-[#5A5F66] leading-relaxed">
-                    {service.shortDescription}
-                  </p>
+                  <div className="p-5 pb-0">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] group-hover:text-[#B48A2C] transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="mt-2.5 text-[13px] text-[#5A5F66] leading-relaxed">
+                      {service.shortDescription}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#ECE8E0] flex items-center justify-between">
+                <div className="mx-5 mt-5 py-4 border-t border-[#ECE8E0] flex items-center justify-between">
                   <Link
                     href={`/services#${service.slug}`}
                     className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-semibold text-[#141517] group-hover:text-[#B48A2C] transition-colors"
