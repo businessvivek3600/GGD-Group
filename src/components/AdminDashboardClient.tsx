@@ -66,20 +66,22 @@ interface Stats {
 }
 
 const PROJECT_CATEGORIES: ProjectCategory[] = [
-  "Residential Construction",
-  "Commercial Construction",
-  "Building Construction",
-  "Renovation & Remodeling",
-  "Interior & Exterior Work",
-  "Civil Engineering",
-  "Architecture & Planning",
-  "General Contracting",
+  "Residential Brickwork",
+  "Commercial Brickwork",
+  "Architectural Brickwork",
+  "Blockwork",
+  "Feature Walls",
+  "Repairs and Restoration",
 ];
 
 const STATUS_BADGE: Record<EnquiryStatus, string> = {
-  new: "bg-[#C59D3F]/20 text-[#926B00] border-[#C59D3F]/50",
+  new: "bg-[#D89A3C]/20 text-[#8F5E3F] border-[#D89A3C]/50",
+  contacted: "bg-sky-50 text-sky-700 border-sky-200",
   in_review: "bg-blue-50 text-blue-700 border-blue-200",
   quoted: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  accepted: "bg-emerald-100 text-emerald-800 border-emerald-300",
+  declined: "bg-rose-50 text-rose-700 border-rose-200",
+  completed: "bg-zinc-200 text-zinc-800 border-zinc-300",
   closed: "bg-zinc-100 text-zinc-600 border-zinc-200",
 };
 
@@ -955,7 +957,7 @@ export function AdminDashboardClient() {
                   onClick={() =>
                     setEditingProject({
                       title: "",
-                      category: "Residential Construction",
+                      category: "Residential Brickwork",
                       location: "Park Ridge, QLD",
                       year: String(new Date().getFullYear()),
                       summary: "",

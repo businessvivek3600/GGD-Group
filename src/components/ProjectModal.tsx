@@ -52,14 +52,14 @@ function ProjectModalInner({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-5xl bg-[#FCFBF8] text-[#141517] border border-[#E6E0D3] shadow-2xl my-auto max-h-[92vh] overflow-y-auto"
+        className="relative w-full max-w-5xl bg-[#FFFFFF] text-[#141517] border border-[#E6E0D3] shadow-2xl my-auto max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#141517] text-white border-b border-white/10">
           <div className="flex items-center gap-3">
-            <span className="h-[1px] w-6 bg-[#C59D3F]" />
-            <span className="text-[11px] uppercase tracking-[0.22em] text-[#C59D3F]">
+            <span className="h-[1px] w-6 bg-[#B23A2B]" />
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#B23A2B]">
               {project.category}
             </span>
           </div>
@@ -67,7 +67,7 @@ function ProjectModalInner({
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="p-1.5 text-white/70 hover:text-[#C59D3F] transition-colors cursor-pointer"
+            className="p-1.5 text-white/70 hover:text-[#B23A2B] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,11 +85,11 @@ function ProjectModalInner({
               </h3>
               <div className="mt-2 flex flex-wrap items-center gap-4 text-xs uppercase tracking-[0.16em] text-[#5A5F66]">
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#B48A2C]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#B23A2B]" />
                   {project.location}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#B48A2C]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#B23A2B]" />
                   {project.year}
                 </span>
               </div>
@@ -102,7 +102,7 @@ function ProjectModalInner({
                   onClick={() => setShowCompare(true)}
                   className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
                     showCompare
-                      ? "bg-[#141517] text-[#C59D3F]"
+                      ? "bg-[#141517] text-[#B23A2B]"
                       : "text-[#5A5F66] hover:text-[#141517]"
                   }`}
                 >
@@ -115,7 +115,7 @@ function ProjectModalInner({
                   onClick={() => setShowCompare(false)}
                   className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
                     !showCompare
-                      ? "bg-[#141517] text-[#C59D3F]"
+                      ? "bg-[#141517] text-[#B23A2B]"
                       : "text-[#5A5F66] hover:text-[#141517]"
                   }`}
                 >
@@ -129,9 +129,10 @@ function ProjectModalInner({
           {hasBeforeAfter && showCompare ? (
             <div className="space-y-2">
               <BeforeAfterSlider
-                beforeUrl={project.beforeImageUrl!}
-                afterUrl={project.afterImageUrl!}
-                alt={project.title}
+                beforeImage={project.beforeImageUrl!}
+                afterImage={project.afterImageUrl!}
+                beforeLabel="Before"
+                afterLabel="After"
               />
               <p className="text-xs text-[#5A5F66] text-center">
                 Drag, click, or use Left/Right arrow keys to compare Before &amp; After.
@@ -156,7 +157,7 @@ function ProjectModalInner({
                       aria-label={`View gallery image ${i + 1}`}
                       className={`relative w-24 h-16 shrink-0 overflow-hidden border-2 transition-all cursor-pointer ${
                         activeImage === img
-                          ? "border-[#C59D3F]"
+                          ? "border-[#B23A2B]"
                           : "border-transparent opacity-70 hover:opacity-100"
                       }`}
                     >
@@ -189,7 +190,7 @@ function ProjectModalInner({
                     key={item}
                     className="flex items-start gap-2.5 text-sm text-[#2C3036]"
                   >
-                    <Check className="w-4 h-4 text-[#B48A2C] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#B23A2B] shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -200,7 +201,7 @@ function ProjectModalInner({
                   onClose();
                   onRequestQuote(project.category);
                 }}
-                className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-[#141517] hover:bg-[#C59D3F] text-white hover:text-[#141517] px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
+                className="w-full mt-2 inline-flex items-center justify-center gap-2 bg-[#141517] hover:bg-[#B23A2B] text-white hover:text-[#141517] px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
               >
                 Request Estimate for Similar Project
                 <ArrowRight className="w-4 h-4" />

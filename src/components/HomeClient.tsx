@@ -5,27 +5,35 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
-  ArrowDown,
+  ArrowUpRight,
+  Plus,
+  Minus,
   MapPin,
-  Phone,
-  Mail,
-  MessageCircle,
+  ExternalLink,
+  Ruler,
+  Award,
+  Layers,
+  MessageSquare,
+  ClipboardCheck,
+  Sparkles,
   ShieldCheck,
   CheckCircle2,
-  Compass,
-  Clock,
-  HardHat,
-  FileCheck2,
   Quote,
-  Layers,
-  ChevronDown,
 } from "lucide-react";
 import { Project, Service, SiteContent, Testimonial } from "@/lib/types";
+import {
+  PROCESS_STEPS,
+  BRICK_MATERIALS,
+  SERVICE_AREAS,
+  FAQ_ITEMS,
+  CRAFTSMANSHIP_POINTS,
+  WHY_CHOOSE_VALUES,
+} from "@/lib/site-data";
 import { SiteShell } from "./SiteShell";
-import { ServiceIcon } from "./ServiceIcon";
-import { ProjectModal } from "./ProjectModal";
+import { CinematicHero } from "./CinematicHero";
+import { BeforeAfterSlider } from "./BeforeAfterSlider";
+import { SiteVideosSection } from "./SiteVideosSection";
 import { QuoteModal } from "./QuoteModal";
-import { ContactForm } from "./ContactForm";
 
 interface HomeClientProps {
   content: SiteContent;
@@ -34,128 +42,25 @@ interface HomeClientProps {
   testimonials: Testimonial[];
 }
 
-const CAPABILITY_PILLARS = [
-  {
-    index: "01",
-    title: "End-to-End Delivery",
-    subtitle: "Planning, Civil, Build & Handover",
-  },
-  {
-    index: "02",
-    title: "Residential & Commercial",
-    subtitle: "Custom Homes to Multi-Use Builds",
-  },
-  {
-    index: "03",
-    title: "WHS & NCC Rigour",
-    subtitle: "Uncompromising Safety & Code Standards",
-  },
-  {
-    index: "04",
-    title: "Park Ridge, QLD",
-    subtitle: "Serving Greater Brisbane & SEQ",
-  },
-];
+const VALUE_ICONS = {
+  Ruler,
+  Award,
+  Layers,
+  MessageSquare,
+  ClipboardCheck,
+  Sparkles,
+  ShieldCheck,
+  CheckCircle2,
+} as const;
 
-const WHY_CHOOSE_ITEMS = [
-  {
-    icon: ShieldCheck,
-    title: "Single-Point Accountability",
-    description:
-      "One dedicated construction partner overseeing design coordination, engineering, trades, and final commissioning.",
-    image: "/images/why-accountability.jpg",
-    tag: "AU · Project Delivery",
-  },
-  {
-    icon: FileCheck2,
-    title: "Transparent Scope & Quoting",
-    description:
-      "Itemised proposals, clear milestone schedules, and proactive variation management with no hidden surprises.",
-    image: "/images/why-quoting.jpg",
-    tag: "QLD · Fixed Scope",
-  },
-  {
-    icon: HardHat,
-    title: "Strict Site Safety Culture",
-    description:
-      "Comprehensive Safe Work Method Statements (SWMS), regular site audits, and full Queensland WHS compliance.",
-    image: "/images/why-safety.jpg",
-    tag: "WHS · SWMS Standards",
-  },
-  {
-    icon: Compass,
-    title: "Architectural Precision",
-    description:
-      "Refined structural execution and crisp detailing across concrete, steel, glazing, and bespoke interior finishes.",
-    image: "/images/why-precision.jpg",
-    tag: "NCC · Craftsmanship",
-  },
-  {
-    icon: Clock,
-    title: "Disciplined Programme Control",
-    description:
-      "Proactive trade sequencing and material procurement designed to protect timelines and deliver on schedule.",
-    image: "/images/why-programme.jpg",
-    tag: "SEQ · On-Schedule",
-  },
-  {
-    icon: CheckCircle2,
-    title: "Built for Queensland Conditions",
-    description:
-      "Materials, drainage, and structural envelopes engineered for South East Queensland's climate and soil profiles.",
-    image: "/images/why-queensland.jpg",
-    tag: "Park Ridge · QLD 4125",
-  },
-];
-
-const DELIVERY_PROCESS = [
-  {
-    step: "01",
-    title: "Consultation & Site Review",
-    description:
-      "We discuss your objectives, inspect the site, evaluate feasibility, and establish a clear brief aligned with your budget and timeline.",
-  },
-  {
-    step: "02",
-    title: "Planning & Transparent Quote",
-    description:
-      "Architectural documentation, engineering inputs, and council pathways are coordinated alongside an itemised, transparent construction proposal.",
-  },
-  {
-    step: "03",
-    title: "Construction & Site Supervision",
-    description:
-      "Licensed trades execute each structural and finishing stage under dedicated supervision, SWMS safety governance, and milestone reporting.",
-  },
-  {
-    step: "04",
-    title: "Quality Inspection & Handover",
-    description:
-      "Comprehensive QA checks and compliance documentation ensure a seamless handover built to endure Queensland conditions.",
-  },
-];
-
-const FAQS = [
-  {
-    q: "Which areas across Queensland do you service?",
-    a: "Headquartered at 20 Mexicanus Dr, Park Ridge QLD 4125, GGD GROUP PTY LTD delivers residential, commercial, civil, and renovation projects across Park Ridge, Logan, Brisbane, and wider South East Queensland.",
-  },
-  {
-    q: "How do I request a free quote or estimate?",
-    a: "Click 'Get a Free Quote' anywhere on the site, submit the enquiry form on our Contact page, call us directly, or send a WhatsApp message with your site location and project scope.",
-  },
-  {
-    q: "Do you handle both residential and commercial construction?",
-    a: "Yes. We deliver custom residential homes, knockdown-rebuilds, structural renovations, and commercial developments, base builds, and fit-outs.",
-  },
-  {
-    q: "Can you coordinate planning, approvals, and engineering?",
-    a: "Yes. Through our Architecture & Planning and General Contracting services, we coordinate feasibility reviews, drafting, structural engineering, and council approval pathways.",
-  },
-  {
-    q: "How do you manage quality and safety on site?",
-    a: "Every project follows strict Queensland Work Health & Safety (WHS) protocols, Safe Work Method Statements (SWMS), and staged quality assurance inspections aligned with the National Construction Code (NCC).",
-  },
+const PROJECT_CATEGORIES = [
+  "All",
+  "Residential Brickwork",
+  "Commercial Brickwork",
+  "Architectural Brickwork",
+  "Blockwork",
+  "Feature Walls",
+  "Repairs and Restoration",
 ];
 
 export function HomeClient({
@@ -164,504 +69,693 @@ export function HomeClient({
   projects,
   testimonials,
 }: HomeClientProps) {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteService, setQuoteService] = useState<string>("");
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [heroSlide, setHeroSlide] = useState(0);
+  const [quoteService, setQuoteService] = useState<string | undefined>(undefined);
+  const [activeCraftId, setActiveCraftId] = useState(CRAFTSMANSHIP_POINTS[0].id);
+  const [activeMaterialId, setActiveMaterialId] = useState(BRICK_MATERIALS[0].id);
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [openFaqId, setOpenFaqId] = useState<string | null>(FAQ_ITEMS[0].id);
 
-  const heroSlides = [
-    {
-      image: content.heroImage,
-      eyebrow: content.legalName,
-      caption: "Architectural Precision · Built to Endure",
-    },
-    ...projects.slice(0, 3).map((p) => ({
-      image: p.imageUrl,
-      eyebrow: p.category,
-      caption: `${p.title} · ${p.location}`,
-    })),
-  ];
-
-  const activeHero = heroSlides[heroSlide] || heroSlides[0];
-  const progressPct = ((heroSlide + 1) / heroSlides.length) * 100;
-
-  const openQuote = (service?: string) => {
-    setQuoteService(service || services[0]?.title || "Residential Construction");
+  const openQuote = (srv?: string) => {
+    setQuoteService(srv);
     setQuoteOpen(true);
   };
 
-  const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
-  const displayProjects =
-    featuredProjects.length >= 3 ? featuredProjects : projects.slice(0, 3);
-
   const serviceTitles = services.map((s) => s.title);
-  const whatsappUrl = `https://wa.me/${content.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
-    "Hello GGD GROUP PTY LTD, I would like to discuss a construction project."
-  )}`;
+  const filteredProjects =
+    activeCategory === "All"
+      ? projects
+      : projects.filter((p) => p.category === activeCategory);
+
+  const activeCraft =
+    CRAFTSMANSHIP_POINTS.find((c) => c.id === activeCraftId) ||
+    CRAFTSMANSHIP_POINTS[0];
+  const activeMaterial =
+    BRICK_MATERIALS.find((m) => m.id === activeMaterialId) ||
+    BRICK_MATERIALS[0];
+  const mapsUrl =
+    content.googleMapsUrl || "https://maps.app.goo.gl/quAjANc5wnw5mPnM8";
 
   return (
-    <SiteShell content={content} onOpenQuote={openQuote}>
-      {/* 1. LUXURY IVORY & CHAMPAGNE-GOLD ARCHITECTURAL HERO */}
-      <section className="relative hero-drafting-grid border-b border-[#EAE4D7] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-8 sm:pt-14 sm:pb-12 lg:pt-16 lg:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Editorial Column */}
+    <SiteShell content={content} onOpenQuote={openQuote} transparentHero>
+      {/* 1. CINEMATIC 4-SCENE HERO */}
+      <CinematicHero onOpenQuote={() => openQuote()} />
+
+      {/* 2. COMPANY INTRODUCTION — Split-Screen (Alabaster Light) */}
+      <section
+        id="introduction"
+        className="py-20 lg:py-28 bg-[#F3F1EC] border-b border-[#D4CFC5] scroll-mt-20"
+      >
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-            className="lg:col-span-6 relative z-10"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 space-y-6"
           >
-            <div className="mb-5 sm:mb-6">
-              <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#5A5F66]">
-                {content.heroEyebrow.replace("·", "—")}
-              </p>
-              <span className="block h-[2px] w-10 bg-[#C59D3F] mt-3" />
-            </div>
-
-            <h1 className="font-display text-[36px] sm:text-5xl lg:text-[52px] xl:text-[58px] leading-[1.08] font-semibold tracking-[-0.015em] text-[#141517]">
-              <span className="block">{content.heroHeadlineLine1}</span>
-              <span className="block">
-                {content.heroHeadlineLine2}{" "}
-                <span className="text-[#C59D3F]">
-                  {content.heroHeadlineAccent}
-                </span>
+            <div className="inline-flex items-center gap-3">
+              <span className="h-[1px] w-8 bg-[#D89A3C]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                The Art of Bricklaying
               </span>
-            </h1>
-
-            <p className="mt-5 sm:mt-6 text-[14px] sm:text-[15px] text-[#4A4F57] leading-relaxed max-w-lg pr-14 lg:pr-0">
-              {content.heroIntro}
+            </div>
+            <h2 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.03em] leading-[1.03] text-[#141517]">
+              More Than Brickwork.{" "}
+              <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                It&apos;s Craftsmanship.
+              </span>
+            </h2>
+            <p className="text-base sm:text-lg text-[#3C3A36] leading-relaxed font-normal max-w-xl">
+              {content.aboutLead}
+            </p>
+            <p className="text-sm sm:text-[15px] text-[#6B6862] leading-relaxed max-w-xl">
+              {content.aboutBody}
             </p>
 
-            <div className="mt-7 sm:mt-9 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
-              <button
-                type="button"
-                onClick={() => openQuote()}
-                className="inline-flex items-center justify-center gap-3 rounded-md bg-[#181A1D] hover:bg-[#C59D3F] text-white px-6 sm:px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] shadow-sm transition-colors cursor-pointer"
-              >
-                <span>Get a Free Quote</span>
-                <ArrowRight className="w-4 h-4 text-[#DFC276]" />
-              </button>
-              <Link
-                href="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-[#C9C1B1] bg-white/80 hover:border-[#181A1D] hover:bg-[#181A1D] text-[#141517] hover:text-white px-6 sm:px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
-              >
-                Contact Us
-              </Link>
+            {/* Clean honest focus indicators — NO fabricated numbers */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 border-t border-[#D4CFC5]">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#6B6862] mb-1">
+                  Specialty
+                </p>
+                <p className="font-display text-sm font-semibold text-[#141517]">
+                  Brick &amp; Blockwork Only
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#6B6862] mb-1">
+                  Base
+                </p>
+                <p className="font-display text-sm font-semibold text-[#141517]">
+                  Park Ridge, QLD 4125
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#6B6862] mb-1">
+                  Clients
+                </p>
+                <p className="font-display text-sm font-semibold text-[#141517]">
+                  Residential &amp; Commercial
+                </p>
+              </div>
             </div>
 
-            <div className="mt-8 sm:mt-10 pt-5 border-t border-[#EAE4D7] flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-6 gap-y-2.5 text-xs text-[#4A4F57]">
-              <a
-                href={`tel:${content.phoneHref}`}
-                className="inline-flex items-center gap-2 hover:text-[#141517] transition-colors font-medium"
+            <div className="pt-2">
+              <Link
+                href="/about"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#141517] hover:bg-[#D89A3C] text-white hover:text-[#141517] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
               >
-                <Phone className="w-3.5 h-3.5 text-[#C59D3F] shrink-0" />
-                <span>{content.phoneDisplay}</span>
-              </a>
-              <span className="inline-flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-[#C59D3F] shrink-0" />
-                <span>
-                  {content.address}, {content.suburbStatePostcode}
-                </span>
-              </span>
+                Learn More About GGD
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
           </motion.div>
 
-          {/* Right Framed Architectural Showcase with CAD Rulers */}
+          {/* Right Overlapping Architectural Photography */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="lg:col-span-6 relative pt-2 pb-4 sm:pt-4 sm:pb-8 sm:pl-6 sm:pr-4"
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 relative pb-10 sm:pb-14"
           >
-            {/* Delicate offset gold CAD drafting frame */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute -top-2 right-0 w-[44%] h-[58%] border-t border-r border-[#C59D3F]/50 pointer-events-none"
-            />
-            {/* Horizontal CAD ruler ticks (top-left) */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute -top-1 left-2 w-24 h-2 cad-ruler-h opacity-70 pointer-events-none"
-            />
-            {/* Vertical CAD ruler ticks (left side) */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute top-10 left-1 w-2 h-28 cad-ruler-v opacity-70 pointer-events-none"
-            />
-            {/* Vertical CAD ruler ticks (right lower) */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute bottom-14 right-0 w-2 h-28 cad-ruler-v opacity-70 pointer-events-none"
-            />
-            {/* Horizontal CAD ruler ticks (bottom-right) */}
-            <div
-              aria-hidden="true"
-              className="hidden sm:block absolute bottom-4 right-8 w-28 h-2 cad-ruler-h opacity-70 pointer-events-none"
-            />
-
-            {/* Main Rounded Architectural Photograph */}
-            <div
-              onClick={() =>
-                setHeroSlide((prev) => (prev + 1) % heroSlides.length)
-              }
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setHeroSlide((prev) => (prev + 1) % heroSlides.length);
-                } else if (e.key === "ArrowLeft") {
-                  e.preventDefault();
-                  setHeroSlide(
-                    (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
-                  );
-                }
-              }}
-              aria-label="Cycle featured architectural hero images"
-              className="relative rounded-xl overflow-hidden bg-[#141517] aspect-[16/10] shadow-[0_24px_60px_rgba(20,21,23,0.12)] border border-[#E6E0D3] cursor-pointer group"
-            >
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activeHero.image}
-                  src={activeHero.image}
-                  alt={`${activeHero.eyebrow} — ${activeHero.caption}`}
-                  fetchPriority="high"
-                  initial={{ opacity: 0.45, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.45 }}
-                  transition={{ duration: 0.45 }}
-                  className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-700"
-                />
-              </AnimatePresence>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#141517]/30 via-transparent to-transparent pointer-events-none" />
+            <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[#D4CFC5] shadow-[0_24px_60px_rgba(20,21,23,0.12)] bg-[#141517]">
+              <img
+                src="/images/ggd-bricklayer-craft.jpg"
+                alt="Bricklayer laying clay brick with steel trowel along string line"
+                className="w-full h-full object-cover"
+              />
             </div>
-
-            {/* Overlapping Floating Obsidian Caption Card */}
-            <div className="relative sm:absolute sm:bottom-0 sm:left-0 mt-4 sm:mt-0 z-10 rounded-lg bg-[#1A1C20]/95 backdrop-blur-md border border-[#C59D3F]/45 px-4 sm:px-5 py-3 sm:py-3.5 text-white shadow-[0_18px_40px_rgba(20,21,23,0.28)] w-full sm:w-auto sm:max-w-[300px]">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#DFC276]">
-                {activeHero.eyebrow}
-              </p>
-              <p className="text-[13px] font-medium text-white/95 mt-1 leading-snug">
-                {activeHero.caption}
-              </p>
+            {/* Overlapping lower-left detail frame */}
+            <div className="hidden sm:block absolute left-4 lg:-left-8 bottom-0 w-52 lg:w-64 aspect-[16/10] rounded-xl overflow-hidden border-4 border-[#F3F1EC] shadow-2xl bg-[#141517]">
+              <img
+                src="/images/ggd-residence-dusk.jpg"
+                alt="Completed Australian brick residence at dusk"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {/* Small architectural corner label */}
+            <div className="absolute right-4 sm:right-6 bottom-12 sm:bottom-16 rounded-full bg-[#141517]/88 backdrop-blur-md border border-white/15 px-4 py-2 text-[10px] uppercase tracking-[0.2em] text-[#E5AC4E] font-medium">
+              27.70° S · Park Ridge QLD
             </div>
           </motion.div>
         </div>
 
-        {/* Bottom Showcase Strip matching reference */}
-        <div className="border-t border-[#EAE4D7] bg-[#FCFBF8]/90">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
-            <a
-              href="#featured-projects"
-              className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5A5F66] hover:text-[#141517] transition-colors"
-            >
-              <span>Featured Projects</span>
-              <ArrowDown className="w-3.5 h-3.5 text-[#C59D3F]" />
-            </a>
-
-            {/* Slide Indicator & Gold Progress Bar */}
-            <div className="flex items-center gap-3.5">
-              <button
-                type="button"
-                onClick={() =>
-                  setHeroSlide((prev) => (prev + 1) % heroSlides.length)
-                }
-                aria-label="Next hero showcase image"
-                className="text-xs font-semibold tracking-[0.14em] tabular-nums cursor-pointer"
+        {/* Australian Brick Structure Types Strip */}
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 mt-16 lg:mt-24 pt-12 border-t border-[#D4CFC5]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <h3 className="font-display text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#141517]">
+              Brick Structures We Build Across{" "}
+              <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                Queensland.
+              </span>
+            </h3>
+            <span className="text-[10.5px] uppercase tracking-[0.2em] text-[#6B6862]">
+              No High-Rise Towers · Pure Masonry Focus
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                num: "01",
+                title: "Australian Brick Houses",
+                desc: "Single and double-storey family homes, brick veneer facades, window sills and crisp garage jambs.",
+              },
+              {
+                num: "02",
+                title: "Rural Brick Farmhouses",
+                desc: "Acreage homes with wrap-around verandah brick columns, chimney stacks, garden walls and gate piers.",
+              },
+              {
+                num: "03",
+                title: "Local Stores & Shopfronts",
+                desc: "Corner shops, bakeries, small retail buildings and low-rise business premises in hard-wearing brick.",
+              },
+              {
+                num: "04",
+                title: "Garages & Blockwork Sheds",
+                desc: "Concrete masonry blockwork for detached garages, workshops, farm sheds and storage enclosures.",
+              },
+              {
+                num: "05",
+                title: "Boundary Walls & Entry Piers",
+                desc: "Front brick fences, low garden walls, capped brick pillars and letterbox enclosures.",
+              },
+              {
+                num: "06",
+                title: "Alfresco & Courtyard Masonry",
+                desc: "Interior brick feature walls, outdoor entertaining walls, BBQ alcoves and matching extensions.",
+              },
+            ].map((item) => (
+              <div
+                key={item.num}
+                className="rounded-xl bg-white border border-[#D4CFC5] p-6 space-y-2.5 hover:border-[#D89A3C] transition-colors"
               >
-                <span className="text-[#B48A2C]">
-                  {String(heroSlide + 1).padStart(2, "0")}
+                <span className="text-[10.5px] font-semibold tracking-[0.2em] text-[#8F5E3F]">
+                  {item.num}
                 </span>
-                <span className="text-[#8A8E94]">
-                  {" "}/ {String(heroSlides.length).padStart(2, "0")}
-                </span>
-              </button>
-              <div className="w-24 sm:w-44 h-[2px] bg-[#E6E0D3] overflow-hidden">
-                <div
-                  className="h-full bg-[#C59D3F] transition-all duration-500"
-                  style={{ width: `${progressPct}%` }}
-                />
+                <h4 className="font-display text-lg font-semibold text-[#141517]">
+                  {item.title}
+                </h4>
+                <p className="text-xs text-[#6B6862] leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
-            </div>
-
-            <div className="hidden sm:block w-28" aria-hidden="true" />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 2. FEATURED PROJECTS (3-Column Luxury Editorial Grid) */}
+      {/* 3. BRICKLAYING SERVICES — Architectural Image-Led Grid */}
       <section
-        id="featured-projects"
-        className="py-20 lg:py-24 border-b border-[#EAE4D7] bg-[#FCFBF8] scroll-mt-20"
+        id="services"
+        className="py-20 lg:py-28 bg-[#FFFFFF] border-b border-[#D4CFC5]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="h-[1.5px] w-6 bg-[#C59D3F]" />
-                <span className="text-[11px] uppercase tracking-[0.24em] text-[#5A5F66] font-medium">
-                  Featured Projects
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-3 mb-3">
+                <span className="h-[1px] w-8 bg-[#D89A3C]" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                  What We Do
                 </span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#141517]">
-                Selected Construction Portfolio
+              <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+                Expert Brickwork.{" "}
+                <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                  Exceptional Results.
+                </span>
               </h2>
+              <p className="mt-3 text-sm text-[#6B6862] leading-relaxed">
+                Twelve specialised bricklaying and concrete blockwork services covering new Australian houses, rural farmhouses, local stores, boundary walls, piers and matched mortar restoration.
+              </p>
             </div>
             <Link
-              href="/projects"
-              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-semibold text-[#141517] hover:text-[#B48A2C] transition-colors"
+              href="/services"
+              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] hover:text-[#8F5E3F] transition-colors shrink-0"
             >
-              View All Projects
-              <ArrowRight className="w-4 h-4" />
+              View All {services.length} Services
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {displayProjects.map((project, idx) => (
-              <motion.article
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                onClick={() => setSelectedProject(project)}
-                className="group cursor-pointer bg-white border border-[#E6E0D3] hover:border-[#141517] transition-colors flex flex-col"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {services.slice(0, 6).map((srv, idx) => (
+              <Link
+                key={srv.id}
+                href={`/services/${srv.slug}`}
+                className="group relative flex flex-col rounded-2xl overflow-hidden border border-[#E5E0D7] hover:border-[#D89A3C] bg-[#F3F1EC] transition-all duration-300"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#141517]">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#141517]">
+                  <img
+                    src={srv.imageUrl}
+                    alt={srv.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141517]/75 via-transparent to-transparent" />
+                  <span className="absolute top-4 left-4 rounded-full bg-[#141517]/75 backdrop-blur-md border border-white/15 px-3 py-1 text-[10px] font-semibold tracking-[0.18em] text-[#E5AC4E]">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-[#141517] group-hover:text-[#8F5E3F] transition-colors">
+                      {srv.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#6B6862] leading-relaxed">
+                      {srv.shortDescription}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-[#D4CFC5] flex items-center justify-between text-xs font-semibold uppercase tracking-[0.14em] text-[#141517]">
+                    <span>Explore Service</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#D89A3C] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Remaining 6 services compact hairline index */}
+          {services.length > 6 && (
+            <div className="mt-10 pt-8 border-t border-[#D4CFC5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
+              {services.slice(6).map((srv, idx) => (
+                <Link
+                  key={srv.id}
+                  href={`/services/${srv.slug}`}
+                  className="group flex items-center justify-between py-3 border-b border-[#E5E0D7] hover:border-[#D89A3C] transition-colors"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <span className="text-[11px] font-medium text-[#8F5E3F]">
+                      {String(idx + 7).padStart(2, "0")}
+                    </span>
+                    <span className="font-display text-base font-medium text-[#141517] group-hover:text-[#8F5E3F] truncate transition-colors">
+                      {srv.title}
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#9A968F] group-hover:text-[#D89A3C] shrink-0 transition-transform group-hover:translate-x-1" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {/* Homeowner & Builder Partnership Strip */}
+          <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="rounded-2xl bg-[#F3F1EC] border border-[#D4CFC5] p-7 sm:p-8 space-y-3">
+              <span className="text-[10.5px] uppercase tracking-[0.2em] text-[#8F5E3F] font-semibold">
+                For Homeowners &amp; Acreage Properties
+              </span>
+              <h3 className="font-display text-2xl font-medium text-[#141517]">
+                New Homes, Extensions, Boundary Walls &amp; Repairs
+              </h3>
+              <p className="text-sm text-[#6B6862] leading-relaxed">
+                Straightforward advice from quote to clean-up. Whether you are building a family brick house, adding farmhouse verandah piers, or matching bricks on an existing home extension, we keep communication clear and practical.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#141517] text-white p-7 sm:p-8 space-y-3">
+              <span className="text-[10.5px] uppercase tracking-[0.2em] text-[#D89A3C] font-semibold">
+                For Local Builders &amp; Contractors
+              </span>
+              <h3 className="font-display text-2xl font-medium text-white">
+                Reliable Brick &amp; Block Packages On Schedule
+              </h3>
+              <p className="text-sm text-white/70 leading-relaxed">
+                Available for labour-only or coordinated supply-and-lay scopes across houses, low-rise local stores, garages and blockwork sheds—working accurately to plans, string lines and builder stage schedules.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURED BRICKWORK VIDEO SPOTLIGHT (Framed at crisp native scale) */}
+      <section className="py-20 lg:py-24 bg-[#F3F1EC] border-b border-[#D4CFC5]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="lg:col-span-5">
+            <div className="relative rounded-2xl overflow-hidden border border-[#D4CFC5] bg-[#141517] shadow-[0_24px_60px_rgba(20,21,23,0.16)] max-w-[440px] mx-auto">
+              <video
+                src="/videos/ggd-site-work-2.mp4"
+                poster="/images/ggd-bricklayer-craft.jpg"
+                controls
+                muted
+                loop
+                autoPlay
+                playsInline
+                className="w-full aspect-[4/5] object-cover"
+              />
+              <span className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#141517]/80 backdrop-blur-md border border-white/15 px-3 py-1 text-[9.5px] uppercase tracking-[0.18em] text-[#E5AC4E] font-semibold">
+                Live Site Reel
+              </span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-3">
+              <span className="h-[1px] w-8 bg-[#D89A3C]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                Watch Our Bricklayers At Work
+              </span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+              Real Brickwork.{" "}
+              <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                Real On-Site Craft.
+              </span>
+            </h2>
+            <p className="text-sm sm:text-base text-[#4B4843] leading-relaxed max-w-2xl">
+              Displayed at its crisp natural frame size, this reel captures real masonry progress straight from Queensland building work—no stock skyscraper clips, no artificial staging. From level slab set-out and clean cavity clearance to evenly tooled mortar joints, every course is checked carefully as the wall rises.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              {[
+                {
+                  title: "Plumb & String-Line Set-Out",
+                  desc: "Corners plumbed accurately before every running-bond course is laid.",
+                },
+                {
+                  title: "Consistent Mortar Bed",
+                  desc: "Evenly mixed sand-cement-lime mortar for strong bond and clean tone.",
+                },
+                {
+                  title: "Clean Window & Door Reveals",
+                  desc: "Sharp sill brickwork, straight jambs and neat flashing/weep holes.",
+                },
+                {
+                  title: "Tidy Everyday Sites",
+                  desc: "Respecting homeowners, neighbours and following trades from day one.",
+                },
+              ].map((pt) => (
+                <div
+                  key={pt.title}
+                  className="rounded-xl bg-white border border-[#D4CFC5] p-4 space-y-1"
+                >
+                  <p className="font-display text-sm font-semibold text-[#141517]">
+                    {pt.title}
+                  </p>
+                  <p className="text-xs text-[#6B6862] leading-relaxed">
+                    {pt.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <a
+                href="#site-videos"
+                className="inline-flex items-center gap-2 rounded-full bg-[#141517] hover:bg-[#D89A3C] text-white hover:text-[#141517] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                Watch All 6 Site Reels <ArrowRight className="w-4 h-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => openQuote()}
+                className="inline-flex items-center gap-2 rounded-full border border-[#141517]/25 hover:border-[#D89A3C] text-[#141517] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                Discuss Your Project
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. INTERACTIVE BRICK CRAFTSMANSHIP — Obsidian Dark */}
+      <section className="py-20 lg:py-28 masonry-grid-dark text-white border-b border-white/10">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="max-w-2xl mb-14">
+            <div className="inline-flex items-center gap-3 mb-3">
+              <span className="h-[1px] w-8 bg-[#D89A3C]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D89A3C]">
+                Anatomy of Quality
+              </span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-white">
+              Every Brick Has a{" "}
+              <span className="font-editorial italic font-normal text-[#E5AC4E]">
+                Purpose.
+              </span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left interactive points */}
+            <div className="lg:col-span-4 space-y-2">
+              {CRAFTSMANSHIP_POINTS.slice(0, 3).map((pt) => {
+                const active = pt.id === activeCraftId;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => setActiveCraftId(pt.id)}
+                    className={`w-full text-left p-5 rounded-xl border transition-all cursor-pointer ${
+                      active
+                        ? "bg-white/8 border-[#D89A3C]"
+                        : "bg-transparent border-white/10 hover:border-white/25"
+                    }`}
+                  >
+                    <span className="text-[10px] font-semibold tracking-[0.2em] text-[#D89A3C]">
+                      {pt.index}
+                    </span>
+                    <h3 className="font-display text-lg font-medium text-white mt-1">
+                      {pt.title}
+                    </h3>
+                    {active && (
+                      <p className="text-xs text-white/70 mt-2 leading-relaxed">
+                        {pt.description}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Center Macro Brick Focus */}
+            <div className="lg:col-span-4 relative">
+              <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-[#D89A3C]/40 shadow-[0_24px_80px_rgba(0,0,0,0.5)] bg-[#1C1E21]">
+                <img
+                  src="/images/ggd-bricklayer-craft.jpg"
+                  alt="Macro brickwork alignment and mortar detail"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141517]/90 via-[#141517]/15 to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeCraft.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.28 }}
+                    >
+                      <span className="text-[10px] uppercase tracking-[0.22em] text-[#E5AC4E] font-semibold">
+                        Focus {activeCraft.index}
+                      </span>
+                      <p className="font-display text-xl font-medium text-white mt-1">
+                        {activeCraft.title}
+                      </p>
+                      <p className="text-xs text-white/70 mt-1.5 leading-relaxed">
+                        {activeCraft.description}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            </div>
+
+            {/* Right interactive points */}
+            <div className="lg:col-span-4 space-y-2">
+              {CRAFTSMANSHIP_POINTS.slice(3).map((pt) => {
+                const active = pt.id === activeCraftId;
+                return (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => setActiveCraftId(pt.id)}
+                    className={`w-full text-left p-5 rounded-xl border transition-all cursor-pointer ${
+                      active
+                        ? "bg-white/8 border-[#D89A3C]"
+                        : "bg-transparent border-white/10 hover:border-white/25"
+                    }`}
+                  >
+                    <span className="text-[10px] font-semibold tracking-[0.2em] text-[#D89A3C]">
+                      {pt.index}
+                    </span>
+                    <h3 className="font-display text-lg font-medium text-white mt-1">
+                      {pt.title}
+                    </h3>
+                    {active && (
+                      <p className="text-xs text-white/70 mt-2 leading-relaxed">
+                        {pt.description}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. SELECTED WORK — Projects Showcase with Filter */}
+      <section className="py-20 lg:py-28 bg-[#F3F1EC] border-b border-[#D4CFC5]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div>
+              <div className="inline-flex items-center gap-3 mb-3">
+                <span className="h-[1px] w-8 bg-[#D89A3C]" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                  Selected Work
+                </span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+                Built with Purpose.{" "}
+                <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                  Finished with Precision.
+                </span>
+              </h2>
+              <p className="mt-2.5 text-xs text-[#6B6862]">
+                Architectural reference studies shown below. Verified client project photography is published via the Admin CMS.
+              </p>
+            </div>
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] hover:text-[#8F5E3F] transition-colors shrink-0"
+            >
+              View All Projects <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Filter Pills */}
+          <div className="flex flex-wrap gap-2 mb-10">
+            {PROJECT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-full text-[11px] font-medium tracking-[0.04em] border transition-colors cursor-pointer ${
+                  activeCategory === cat
+                    ? "bg-[#141517] text-white border-[#141517]"
+                    : "bg-white/70 text-[#4B4843] border-[#D4CFC5] hover:border-[#D89A3C]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProjects.map((project, idx) => (
+              <Link
+                key={project.id}
+                href={`/projects/${project.slug}`}
+                className={`group rounded-2xl overflow-hidden border border-[#D4CFC5] hover:border-[#D89A3C] bg-white transition-all flex flex-col ${
+                  idx === 0 && activeCategory === "All" ? "lg:col-span-2" : ""
+                }`}
+              >
+                <div
+                  className={`relative w-full overflow-hidden bg-[#141517] ${
+                    idx === 0 && activeCategory === "All"
+                      ? "aspect-[16/9] lg:aspect-[21/10]"
+                      : "aspect-[16/10]"
+                  }`}
+                >
                   <img
                     src={project.imageUrl}
                     alt={project.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
-                  {project.beforeImageUrl && project.afterImageUrl && (
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-[#141517]/90 text-[#C59D3F] text-[10px] uppercase tracking-[0.18em] px-2.5 py-1">
-                      <Layers className="w-3 h-3" /> Before &amp; After
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141517]/75 via-transparent to-transparent" />
+                  {project.isPlaceholder && (
+                    <span className="absolute top-4 left-4 rounded-full bg-[#141517]/75 backdrop-blur-md border border-white/15 px-3 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[#E5AC4E] font-medium">
+                      Illustrative Study
                     </span>
                   )}
+                  <span className="absolute bottom-4 left-4 rounded-full bg-white/15 backdrop-blur-md px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-white">
+                    {project.category}
+                  </span>
                 </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] group-hover:text-[#B48A2C] transition-colors">
+                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 className="font-display text-xl font-semibold text-[#141517] group-hover:text-[#8F5E3F] transition-colors">
                       {project.title}
                     </h3>
-                    <span className="text-[10px] uppercase tracking-[0.16em] text-[#7A7E85] shrink-0">
-                      {project.category.split(" ")[0]}
-                    </span>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-[#ECE8E0] flex items-center justify-between text-xs text-[#5A5F66]">
-                    <span>{project.location}</span>
-                    <ArrowRight className="w-4 h-4 text-[#141517] group-hover:translate-x-1 group-hover:text-[#B48A2C] transition-all" />
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. ABOUT / COMPANY INTRODUCTION (Blueprint Watermark Editorial Split) */}
-      <section className="relative py-20 lg:py-28 border-b border-[#E6E0D3] bg-[#FCFBF8] blueprint-grid overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-6"
-          >
-            <div className="relative border border-[#E6E0D3] bg-[#141517] p-2">
-              <img
-                src={content.aboutImage}
-                alt="GGD GROUP PTY LTD Craftsmanship"
-                className="w-full aspect-[16/11] object-cover"
-              />
-              <div className="absolute -bottom-4 -right-4 hidden sm:block bg-[#141517] text-white px-5 py-3 border-l-4 border-[#C59D3F]">
-                <p className="text-[10px] uppercase tracking-[0.22em] text-[#C59D3F]">
-                  Park Ridge HQ
-                </p>
-                <p className="text-xs text-white/85 mt-0.5">
-                  20 Mexicanus Dr, QLD 4125
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-6 space-y-6"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] uppercase tracking-[0.24em] text-[#5A5F66] font-medium">
-                About GGD Group
-              </span>
-              <span className="h-[1px] w-10 bg-[#141517]" />
-            </div>
-
-            <h2 className="font-display text-4xl sm:text-5xl leading-[1.1] font-medium text-[#141517]">
-              {content.aboutHeading}
-            </h2>
-
-            <p className="text-[15px] text-[#2C3036] leading-relaxed font-medium">
-              {content.aboutLead}
-            </p>
-            <p className="text-sm text-[#5A5F66] leading-relaxed">
-              {content.aboutBody}
-            </p>
-
-            <div className="pt-2 flex flex-wrap gap-4">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2.5 border border-[#141517] bg-white hover:bg-[#141517] text-[#141517] hover:text-white px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors"
-              >
-                Learn More About GGD Group
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 4. COMPANY EXPERIENCE & CAPABILITY PILLARS (Authentic, Zero Fake Stats) */}
-      <section className="bg-[#EFECE5] border-b border-[#E6E0D3]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:divide-x lg:divide-[#D2CCC0]">
-          {CAPABILITY_PILLARS.map((pillar) => (
-            <div key={pillar.index} className="lg:px-6 first:lg:pl-0 last:lg:pr-0 text-center">
-              <span className="font-display text-4xl font-medium text-[#141517]">
-                {pillar.index}
-              </span>
-              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#141517]">
-                {pillar.title}
-              </p>
-              <p className="mt-1 text-xs text-[#5A5F66]">{pillar.subtitle}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. OUR SERVICES (All 8 Offered Services in Editorial Hairline Grid) */}
-      <section className="py-20 lg:py-28 bg-[#FCFBF8] border-b border-[#E6E0D3]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-[11px] uppercase tracking-[0.24em] text-[#5A5F66] font-medium">
-                  Our Services
-                </span>
-                <span className="h-[1px] w-10 bg-[#C59D3F]" />
-              </div>
-              <h2 className="font-display text-4xl sm:text-5xl font-medium text-[#141517]">
-                Comprehensive Building Capabilities
-              </h2>
-            </div>
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-semibold text-[#141517] hover:text-[#B48A2C] transition-colors"
-            >
-              Explore All Services
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {services.map((service, idx) => (
-              <div
-                key={service.id}
-                className="group bg-white border border-[#E6E0D3] hover:border-[#C59D3F] overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_14px_34px_rgba(20,21,23,0.07)]"
-              >
-                <div>
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#141517]">
-                    <img
-                      src={service.imageUrl}
-                      alt={service.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#141517]/55 via-transparent to-transparent" />
-                    <span className="absolute top-3 right-3 bg-[#141517]/80 backdrop-blur-sm text-[#DFC276] text-[10px] font-semibold tracking-[0.18em] px-2 py-0.5">
-                      0{idx + 1}
-                    </span>
-                    <div className="absolute bottom-3 left-3 w-9 h-9 bg-[#FCFBF8]/95 border border-[#C59D3F]/50 group-hover:bg-[#141517] group-hover:text-[#DFC276] flex items-center justify-center text-[#141517] transition-colors shadow-sm">
-                      <ServiceIcon name={service.icon} className="w-4 h-4" />
-                    </div>
-                  </div>
-                  <div className="p-5 pb-0">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] group-hover:text-[#B48A2C] transition-colors">
-                      {service.title}
-                    </h3>
-                    <p className="mt-2.5 text-[13px] text-[#5A5F66] leading-relaxed">
-                      {service.shortDescription}
+                    <p className="mt-2 text-sm text-[#6B6862] leading-relaxed">
+                      {project.summary}
                     </p>
                   </div>
+                  <div className="flex items-center justify-between text-xs text-[#6B6862] pt-3 border-t border-[#E5E0D7]">
+                    <span>{project.location}</span>
+                    <span className="font-semibold text-[#141517] inline-flex items-center gap-1">
+                      View Project <ArrowUpRight className="w-3.5 h-3.5 text-[#D89A3C]" />
+                    </span>
+                  </div>
                 </div>
-
-                <div className="mx-5 mt-5 py-4 border-t border-[#ECE8E0] flex items-center justify-between">
-                  <Link
-                    href={`/services#${service.slug}`}
-                    className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] font-semibold text-[#141517] group-hover:text-[#B48A2C] transition-colors"
-                  >
-                    Learn More
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </Link>
-                </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 6. WHY CHOOSE US (Dark Charcoal Luxury Architectural Section) */}
-      <section className="py-20 lg:py-28 bg-[#141517] text-white blueprint-grid-dark border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="max-w-2xl mb-14">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="h-[1.5px] w-8 bg-[#C59D3F]" />
-              <span className="text-[11px] uppercase tracking-[0.24em] text-[#C59D3F] font-medium">
-                Why Choose GGD Group
+      {/* 6. BEFORE & AFTER TRANSFORMATION — Sandstone */}
+      <section className="py-20 lg:py-24 bg-[#E5E0D7] border-b border-[#D4CFC5]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="max-w-2xl mb-10">
+            <div className="inline-flex items-center gap-3 mb-3">
+              <span className="h-[1px] w-8 bg-[#8F5E3F]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                Transformation
               </span>
             </div>
-            <h2 className="font-display text-4xl sm:text-5xl font-medium leading-[1.08]">
-              Built on Structural Integrity, Safety &amp; Trust.
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+              From Vision to{" "}
+              <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                Reality.
+              </span>
+            </h2>
+            <p className="mt-3 text-sm text-[#4B4843] leading-relaxed">
+              Drag the handle to compare close-up masonry laying craft with completed architectural brickwork. (Matched client before-and-after sets are added via CMS as projects complete.)
+            </p>
+          </div>
+          <BeforeAfterSlider
+            beforeImage="/images/ggd-bricklayer-craft.jpg"
+            afterImage="/images/ggd-residence-dusk.jpg"
+            beforeLabel="On-Site Craftsmanship"
+            afterLabel="Completed Facade Direction"
+            title="Illustrative Craft-to-Completion Comparison"
+            description="Drag or use arrow keys to inspect"
+          />
+        </div>
+      </section>
+
+      {/* 7. WHY CHOOSE US — Obsidian Dark */}
+      <section className="py-20 lg:py-28 bg-[#141517] text-white border-b border-white/10">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="max-w-2xl mb-14">
+            <div className="inline-flex items-center gap-3 mb-3">
+              <span className="h-[1px] w-8 bg-[#D89A3C]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D89A3C]">
+                Why GGD Group
+              </span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-white">
+              Quality You Can See.{" "}
+              <span className="font-editorial italic font-normal text-[#E5AC4E]">
+                Craftsmanship You Can Trust.
+              </span>
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WHY_CHOOSE_ITEMS.map((item, idx) => {
-              const Icon = item.icon;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-white/10">
+            {WHY_CHOOSE_VALUES.map((item) => {
+              const Icon = VALUE_ICONS[item.icon as keyof typeof VALUE_ICONS] || CheckCircle2;
               return (
                 <div
                   key={item.title}
-                  className="group bg-[#191C21] border border-white/10 hover:border-[#C59D3F]/70 overflow-hidden transition-all duration-300 flex flex-col"
+                  className="p-7 border-r border-b border-white/10 hover:bg-white/[0.03] transition-colors space-y-4"
                 >
-                  <div className="relative aspect-[16/9] overflow-hidden bg-[#141517]">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#191C21] via-[#191C21]/30 to-transparent" />
-                    <span className="absolute top-3 left-3 bg-[#141517]/85 backdrop-blur-sm border border-[#C59D3F]/40 text-[#DFC276] text-[9px] font-semibold uppercase tracking-[0.18em] px-2.5 py-1">
-                      {item.tag}
-                    </span>
-                    <span className="absolute top-3 right-3 font-display text-lg text-white/80">
-                      0{idx + 1}
-                    </span>
-                    <div className="absolute bottom-3 left-5 w-10 h-10 bg-[#141517] border border-[#C59D3F]/60 flex items-center justify-center shadow-lg">
-                      <Icon className="w-5 h-5 text-[#DFC276]" strokeWidth={1.6} />
-                    </div>
-                  </div>
-                  <div className="p-6 pt-4 flex-1 flex flex-col">
-                    <h3 className="text-sm font-semibold uppercase tracking-[0.16em] text-white group-hover:text-[#DFC276] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm text-white/65 leading-relaxed">
-                      {item.description}
-                    </p>
-                  </div>
+                  <Icon className="w-5 h-5 text-[#D89A3C]" strokeWidth={1.6} />
+                  <h3 className="font-display text-lg font-medium text-white">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-white/60 leading-relaxed">
+                    {item.description}
+                  </p>
                 </div>
               );
             })}
@@ -669,277 +763,370 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* 7. HOW WE DELIVER — 4-Step Construction Process */}
-      <section className="py-20 lg:py-24 bg-[#EFECE5] border-b border-[#E6E0D3]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="max-w-2xl mb-12">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="h-[1.5px] w-6 bg-[#C59D3F]" />
-              <span className="text-[11px] uppercase tracking-[0.24em] text-[#5A5F66] font-medium">
-                How We Work
-              </span>
+      {/* 8. WORKING PROCESS — Hairline Column Grid (inspired by reference video 00:10) */}
+      <section className="py-20 lg:py-28 bg-[#F3F1EC] border-b border-[#D4CFC5]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <div className="inline-flex items-center gap-3 mb-3">
+                <span className="h-[1px] w-8 bg-[#D89A3C]" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                  How We Work
+                </span>
+              </div>
+              <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+                From First Conversation to{" "}
+                <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                  Final Brick.
+                </span>
+              </h2>
             </div>
-            <h2 className="font-display text-4xl font-medium text-[#141517]">
-              A Disciplined Four-Stage Delivery Process
-            </h2>
+            <Link
+              href="/process"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] hover:text-[#8F5E3F] transition-colors"
+            >
+              Detailed Process <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {DELIVERY_PROCESS.map((item) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-[#D4CFC5]">
+            {PROCESS_STEPS.map((step) => (
               <div
-                key={item.step}
-                className="bg-white border border-[#E6E0D3] p-6 flex flex-col justify-between"
+                key={step.number}
+                className="p-7 sm:p-8 border-r border-b border-[#D4CFC5] bg-[#F3F1EC] hover:bg-white transition-colors flex flex-col justify-between gap-6"
               >
                 <div>
-                  <span className="font-display text-4xl font-medium text-[#B48A2C]">
-                    {item.step}
+                  <span className="font-display text-3xl font-light text-[#8F5E3F] block mb-4">
+                    {step.number}
                   </span>
-                  <h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#141517]">
-                    {item.title}
+                  <h3 className="font-display text-lg font-semibold text-[#141517]">
+                    {step.title}
                   </h3>
-                  <p className="mt-2.5 text-sm text-[#5A5F66] leading-relaxed">
-                    {item.description}
+                  <p className="mt-2.5 text-sm text-[#6B6862] leading-relaxed">
+                    {step.description}
                   </p>
                 </div>
-                <span className="mt-6 block h-[2px] w-8 bg-[#C59D3F]" />
+                <span className="text-[10.5px] uppercase tracking-[0.18em] text-[#8F5E3F] font-medium">
+                  {step.detail}
+                </span>
               </div>
             ))}
+          </div>
+
+          {/* Wide Architectural Strip Image (matching video 00:10 aesthetic) */}
+          <div className="mt-8 rounded-2xl overflow-hidden border border-[#D4CFC5] aspect-[21/7] bg-[#141517]">
+            <img
+              src="/images/project-civil.jpg"
+              alt="Reviewing architectural brickwork drawings and plans"
+              className="w-full h-full object-cover object-center"
+            />
           </div>
         </div>
       </section>
 
-      {/* 8. CUSTOMER TESTIMONIALS (Strictly Genuine — No Fake Reviews) */}
-      <section className="py-20 lg:py-24 bg-[#FCFBF8] border-b border-[#E6E0D3]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="h-[1.5px] w-6 bg-[#C59D3F]" />
-                <span className="text-[11px] uppercase tracking-[0.24em] text-[#5A5F66] font-medium">
-                  Client Perspectives
-                </span>
-              </div>
-              <h2 className="font-display text-4xl font-medium text-[#141517]">
-                Verified Client Testimonials
-              </h2>
+      {/* 9. MATERIALS & BRICK FINISHES */}
+      <section className="py-20 lg:py-28 bg-[#E5E0D7] border-b border-[#D4CFC5]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="max-w-2xl mb-12">
+            <div className="inline-flex items-center gap-3 mb-3">
+              <span className="h-[1px] w-8 bg-[#8F5E3F]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                Illustrative Palette
+              </span>
             </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+              Materials That Define{" "}
+              <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                Character.
+              </span>
+            </h2>
+            <p className="mt-3 text-xs text-[#595650]">
+              Illustrative brick and block finishes only. Specific product supply is confirmed during project quotation.
+            </p>
           </div>
 
-          {testimonials.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              {BRICK_MATERIALS.map((mat) => {
+                const selected = mat.id === activeMaterialId;
+                return (
+                  <button
+                    key={mat.id}
+                    type="button"
+                    onClick={() => setActiveMaterialId(mat.id)}
+                    className={`text-left rounded-xl p-3 border transition-all cursor-pointer ${
+                      selected
+                        ? "bg-[#141517] text-white border-[#141517] shadow-lg"
+                        : "bg-[#F3F1EC] text-[#141517] border-[#D4CFC5] hover:border-[#D89A3C]"
+                    }`}
+                  >
+                    {/* Tactile SVG brick bond swatch */}
+                    <div
+                      className="w-full h-16 rounded-lg mb-3 overflow-hidden relative"
+                      style={{ backgroundColor: mat.swatchHex }}
+                    >
+                      <div
+                        className="absolute inset-0 opacity-30"
+                        style={{
+                          backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px), linear-gradient(to bottom, ${mat.secondaryHex} 2px, transparent 2px)`,
+                          backgroundSize: mat.textureStyle === "block" ? "28px 18px" : "24px 12px",
+                        }}
+                      />
+                    </div>
+                    <p className="font-display text-xs font-semibold leading-snug">
+                      {mat.name}
+                    </p>
+                    <p
+                      className={`text-[10px] mt-0.5 ${
+                        selected ? "text-white/60" : "text-[#6B6862]"
+                      }`}
+                    >
+                      {mat.tone}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl bg-[#141517] text-white p-7 sm:p-8 space-y-5">
+              <div
+                className="w-full h-36 rounded-xl relative overflow-hidden border border-white/10"
+                style={{ backgroundColor: activeMaterial.swatchHex }}
+              >
+                <div
+                  className="absolute inset-0 opacity-35"
+                  style={{
+                    backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.35) 2px, transparent 2px), linear-gradient(to bottom, rgba(0,0,0,0.4) 3px, transparent 3px)`,
+                    backgroundSize:
+                      activeMaterial.textureStyle === "block"
+                        ? "56px 32px"
+                        : "48px 22px",
+                  }}
+                />
+              </div>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#D89A3C] font-semibold">
+                  {activeMaterial.finish}
+                </p>
+                <h3 className="font-display text-2xl font-medium mt-1">
+                  {activeMaterial.name}
+                </h3>
+                <p className="text-sm text-white/70 mt-3 leading-relaxed">
+                  {activeMaterial.description}
+                </p>
+              </div>
+              <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+                <span className="text-white/50">Common Use</span>
+                <span className="text-[#E5AC4E] font-medium text-right">
+                  {activeMaterial.application}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 10. REAL ON-SITE VIDEOS */}
+      <SiteVideosSection />
+
+      {/* 11. FULL-WIDTH CINEMATIC BANNER */}
+      <section className="relative py-28 sm:py-36 bg-[#141517] text-white overflow-hidden">
+        <img
+          src="/images/ggd-residence-dusk.jpg"
+          alt="Australian brick architecture at twilight"
+          className="absolute inset-0 w-full h-full object-cover opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#141517]/92 via-[#141517]/72 to-[#141517]/55" />
+        <div className="relative z-10 max-w-[1380px] mx-auto px-5 sm:px-8">
+          <div className="max-w-2xl space-y-6">
+            <span className="text-[11px] uppercase tracking-[0.24em] text-[#E5AC4E] font-semibold">
+              Start Your Enquiry
+            </span>
+            <h2 className="font-display text-4xl sm:text-6xl font-medium tracking-[-0.03em] leading-[1.02]">
+              Strong Foundations.{" "}
+              <span className="font-editorial italic font-normal text-[#E5AC4E]">
+                Timeless Craftsmanship.
+              </span>
+            </h2>
+            <p className="text-base text-white/78 leading-relaxed">
+              Bring your next brickwork or blocklaying project to life with GGD GROUP PTY LTD.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => openQuote()}
+                className="inline-flex items-center gap-2 rounded-full bg-[#D89A3C] hover:bg-[#E5AC4E] text-[#141517] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+              >
+                Request a Quote
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md text-white px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                Discuss Your Project
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. SERVICE AREAS & MAP */}
+      <section className="py-20 lg:py-28 bg-[#F3F1EC] border-b border-[#D4CFC5]">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="inline-flex items-center gap-3">
+              <span className="h-[1px] w-8 bg-[#D89A3C]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+                Service Areas
+              </span>
+            </div>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517]">
+              Local Craftsmanship.{" "}
+              <span className="font-editorial italic font-normal text-[#8F5E3F]">
+                Australian Standards.
+              </span>
+            </h2>
+            <p className="text-sm text-[#6B6862] leading-relaxed">
+              Based in Park Ridge QLD 4125, we welcome residential and commercial bricklaying enquiries across the surrounding Logan and Greater Brisbane regions.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {SERVICE_AREAS.map((area) => (
+                <Link
+                  key={area.slug}
+                  href="/service-areas"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#D4CFC5] hover:border-[#D89A3C] px-3.5 py-1.5 text-xs font-medium text-[#141517] transition-colors"
+                >
+                  <MapPin className="w-3 h-3 text-[#D89A3C]" />
+                  {area.name}
+                </Link>
+              ))}
+            </div>
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#141517] hover:text-[#8F5E3F] transition-colors"
+            >
+              Open in Google Maps <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#D4CFC5] bg-white aspect-[16/10] shadow-sm">
+            <iframe
+              title="GGD GROUP PTY LTD location in Park Ridge QLD"
+              src={content.mapEmbedUrl}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 13. TESTIMONIALS — Strictly hidden until genuine reviews exist */}
+      {testimonials.length > 0 && (
+        <section className="py-20 bg-[#141517] text-white border-b border-white/10">
+          <div className="max-w-[1380px] mx-auto px-5 sm:px-8">
+            <div className="max-w-xl mb-12">
+              <span className="text-[11px] uppercase tracking-[0.22em] text-[#D89A3C] font-semibold">
+                Verified Client Feedback
+              </span>
+              <h2 className="font-display text-3xl sm:text-5xl font-medium mt-2">
+                Words From Our Clients.
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {testimonials.map((t) => (
                 <div
                   key={t.id}
-                  className="bg-white border border-[#E6E0D3] p-7 flex flex-col justify-between"
+                  className="rounded-2xl bg-[#1C1E21] border border-white/10 p-7 space-y-5"
                 >
-                  <div>
-                    <Quote className="w-7 h-7 text-[#C59D3F] mb-4" />
-                    <p className="text-[15px] text-[#2C3036] leading-relaxed italic font-serif text-lg">
-                      &ldquo;{t.quote}&rdquo;
-                    </p>
-                  </div>
-                  <div className="mt-6 pt-4 border-t border-[#ECE8E0]">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#141517]">
+                  <Quote className="w-6 h-6 text-[#D89A3C]" />
+                  <p className="text-sm text-white/80 leading-relaxed">
+                    &ldquo;{t.quote}&rdquo;
+                  </p>
+                  <div className="pt-4 border-t border-white/10">
+                    <p className="font-display text-sm font-semibold text-white">
                       {t.clientName}
                     </p>
-                    <p className="text-xs text-[#5A5F66] mt-0.5">
-                      {[t.clientRole, t.projectType].filter(Boolean).join(" · ")}
+                    <p className="text-xs text-white/50">
+                      {t.clientRole} · {t.projectType}
                     </p>
                   </div>
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="bg-white border border-[#E6E0D3] p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8 space-y-3">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#B48A2C] font-semibold">
-                  Authentic Feedback Policy
-                </p>
-                <h3 className="font-display text-3xl text-[#141517]">
-                  Direct References Available on Request
-                </h3>
-                <p className="text-sm text-[#5A5F66] leading-relaxed max-w-2xl">
-                  GGD GROUP PTY LTD publishes only verified client testimonials
-                  approved by project owners upon handover. If you would like to
-                  discuss our recent Queensland builds or request direct project
-                  references during your tender or quoting process, our team will
-                  be pleased to assist.
-                </p>
-              </div>
-              <div className="lg:col-span-4 flex lg:justify-end">
-                <button
-                  onClick={() => openQuote()}
-                  className="inline-flex items-center gap-2.5 bg-[#141517] hover:bg-[#C59D3F] text-white hover:text-[#141517] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer"
-                >
-                  Request Consultation
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
-      {/* 9. FREQUENTLY ASKED QUESTIONS */}
-      <section className="py-20 bg-[#FCFBF8] border-b border-[#E6E0D3]">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-3 mb-2">
-              <span className="h-[1.5px] w-6 bg-[#C59D3F]" />
-              <span className="text-[11px] uppercase tracking-[0.24em] text-[#5A5F66] font-medium">
-                Common Enquiries
-              </span>
-              <span className="h-[1.5px] w-6 bg-[#C59D3F]" />
-            </div>
-            <h2 className="font-display text-4xl font-medium text-[#141517]">
-              Frequently Asked Questions
+      {/* 14. FREQUENTLY ASKED QUESTIONS */}
+      <section className="py-20 lg:py-28 bg-white">
+        <div className="max-w-[1000px] mx-auto px-5 sm:px-8">
+          <div className="text-center mb-14">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8F5E3F]">
+              FAQs
+            </span>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#141517] mt-2">
+              Common Questions.
             </h2>
           </div>
 
-          <div className="border-t border-[#E6E0D3]">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaq === idx;
+          <div className="border-t border-[#D4CFC5]">
+            {FAQ_ITEMS.slice(0, 8).map((faq) => {
+              const isOpen = openFaqId === faq.id;
               return (
-                <div key={faq.q} className="border-b border-[#E6E0D3]">
+                <div key={faq.id} className="border-b border-[#D4CFC5]">
                   <button
                     type="button"
+                    onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
                     aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group"
                   >
-                    <span className="text-sm sm:text-[15px] font-semibold text-[#141517] group-hover:text-[#B48A2C] transition-colors">
-                      {faq.q}
+                    <span className="font-display text-base sm:text-lg font-medium text-[#141517] group-hover:text-[#8F5E3F] transition-colors">
+                      {faq.question}
                     </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#B48A2C] shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
+                    <span className="w-8 h-8 rounded-full border border-[#D4CFC5] flex items-center justify-center shrink-0 text-[#141517] group-hover:border-[#D89A3C]">
+                      {isOpen ? (
+                        <Minus className="w-4 h-4 text-[#D89A3C]" />
+                      ) : (
+                        <Plus className="w-4 h-4" />
+                      )}
+                    </span>
                   </button>
-                  {isOpen && (
-                    <div className="pb-5 pr-8 text-sm text-[#5A5F66] leading-relaxed">
-                      {faq.a}
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-6 text-sm text-[#6B6862] leading-relaxed max-w-2xl">
+                          {faq.answer}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
           </div>
-        </div>
-      </section>
 
-      {/* 10. EDITORIAL CONTACT & LEAD GENERATION BAND (Inspired by Reference Footer Form) */}
-      <section className="bg-[#FCFBF8]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E0D3]">
-          {/* Left Callout */}
-          <div className="lg:col-span-4 px-5 sm:px-8 py-16 flex flex-col justify-between">
-            <div>
-              <h2 className="font-display text-4xl sm:text-5xl leading-[1.08] font-medium text-[#141517]">
-                Let&apos;s build something exceptional.
-              </h2>
-              <span className="block h-[2px] w-10 bg-[#C59D3F] my-6" />
-              <p className="text-sm text-[#5A5F66] leading-relaxed">
-                Share your plans, site details, or renovation goals and our Park
-                Ridge construction team will respond promptly.
-              </p>
-            </div>
-
-            <div className="mt-8 flex flex-col gap-3">
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#141517] hover:bg-[#C59D3F] text-white hover:text-[#141517] px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp Direct Enquiry
-              </a>
-              <a
-                href={`tel:${content.phoneHref}`}
-                className="inline-flex items-center justify-center gap-2.5 border border-[#141517] text-[#141517] hover:bg-[#141517] hover:text-white px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
-              >
-                <Phone className="w-4 h-4" />
-                Call {content.phoneDisplay}
-              </a>
-            </div>
-          </div>
-
-          {/* Center Form */}
-          <div className="lg:col-span-5 px-5 sm:px-8 py-16">
-            <ContactForm services={serviceTitles} variant="editorial" />
-          </div>
-
-          {/* Right Office & Map Preview */}
-          <div className="lg:col-span-3 px-5 sm:px-8 py-16 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="w-10 h-10 bg-[#141517] text-[#C59D3F] flex items-center justify-center">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                >
-                  <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 11h6" />
-                </svg>
-              </div>
-              <div>
-                <p className="font-display text-xl font-semibold tracking-[0.12em]">
-                  {content.legalName}
-                </p>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-[#5A5F66]">
-                  Queensland Construction
-                </p>
-              </div>
-              <div className="space-y-2.5 text-xs text-[#4A4F57] pt-2">
-                <p className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#B48A2C] shrink-0 mt-0.5" />
-                  <span>
-                    {content.address}
-                    <br />
-                    {content.suburbStatePostcode}, {content.country}
-                  </span>
-                </p>
-                <p className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#B48A2C] shrink-0" />
-                  <a
-                    href={`mailto:${content.email}`}
-                    className="hover:text-[#141517]"
-                  >
-                    {content.email}
-                  </a>
-                </p>
-                <p className="flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 text-[#B48A2C] shrink-0" />
-                  <a
-                    href={`tel:${content.phoneHref}`}
-                    className="hover:text-[#141517]"
-                  >
-                    {content.phoneDisplay}
-                  </a>
-                </p>
-              </div>
-            </div>
-
-            <div className="w-full h-44 border border-[#E6E0D3] overflow-hidden bg-[#EFECE5]">
-              <iframe
-                title="GGD GROUP PTY LTD Location Map"
-                src={content.mapEmbedUrl}
-                className="w-full h-full border-0 grayscale-[35%] contrast-[1.05]"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
+          <div className="mt-10 text-center">
+            <Link
+              href="/faq"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#141517] hover:text-[#8F5E3F] transition-colors"
+            >
+              View All {FAQ_ITEMS.length} FAQs <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Modals */}
-      <ProjectModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onRequestQuote={(srv) => openQuote(srv)}
-      />
+      {/* Quote Modal */}
       <QuoteModal
         open={quoteOpen}
         onClose={() => setQuoteOpen(false)}

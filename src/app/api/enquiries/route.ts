@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateId, readDb, writeDb } from "@/lib/db";
+import { generateId, generateReferenceNumber, readDb, writeDb } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { Enquiry, EnquiryStatus, EnquiryType } from "@/lib/types";
@@ -27,13 +27,13 @@ export async function POST(req: NextRequest) {
 
     // Honeypot anti-spam field
     if (body.website && String(body.website).trim() !== "") {
-      return NextResponse.json({ ok: true }, { status: 200 });
+      return NextResponse.json({ ok: true, referenceNumber: "GGD-RECEIVED" }, { status: 200 });
     }
 
     const name = String(body.name || "").trim();
     const phone = String(body.phone || "").trim();
     const email = String(body.email || "").trim();
-    const service = String(body.service || "General Enquiry").trim();
+    const service = String(body.service || "General Bricklaying Enquiry").trim();
     const message = String(body.message || "").trim();
     const type: EnquiryType = body.type === "estimate" ? "estimate" : "contact";
 
@@ -48,23 +48,39 @@ export async function POST(req: NextRequest) {
     }
     if (message.length < 10 || message.length > 4000) {
       return NextResponse.json(
-        { error: "Please share a brief description of your project requirements (at least 10 characters)." },
+        { error: "Please share a brief description of your brickwork requirements (at least 10 characters)." },
         { status: 400 }
       );
     }
 
     const db = readDb();
     const now = new Date().toISOString();
+    const referenceNumber = generateReferenceNumber();
+    const attachments = Array.isArray(body.attachments)
+      ? body.attachments.filter((item: unknown) => typeof item === "string").slice(0, 8)
+      : undefined;
+
     const enquiry: Enquiry = {
       id: generateId("enq"),
+      referenceNumber,
       type,
       name,
+      companyName: body.companyName ? String(body.companyName).trim().slice(0, 120) : undefined,
       phone,
       email,
+      customerType: body.customerType ? String(body.customerType).trim().slice(0, 60) : undefined,
       service,
+      projectType: body.projectType ? String(body.projectType).trim().slice(0, 80) : undefined,
+      propertyCategory: body.propertyCategory ? String(body.propertyCategory).trim().slice(0, 60) : undefined,
+      constructionStage: body.constructionStage ? String(body.constructionStage).trim().slice(0, 80) : undefined,
       location: body.location ? String(body.location).trim().slice(0, 150) : undefined,
+      suburb: body.suburb ? String(body.suburb).trim().slice(0, 80) : undefined,
+      postcode: body.postcode ? String(body.postcode).trim().slice(0, 12) : undefined,
+      estimatedArea: body.estimatedArea ? String(body.estimatedArea).trim().slice(0, 80) : undefined,
       budgetRange: body.budgetRange ? String(body.budgetRange).trim().slice(0, 80) : undefined,
       timeline: body.timeline ? String(body.timeline).trim().slice(0, 80) : undefined,
+      attachments,
+      privacyConsent: Boolean(body.privacyConsent ?? true),
       message,
       status: "new",
       createdAt: now,
@@ -74,7 +90,10 @@ export async function POST(req: NextRequest) {
     db.enquiries.unshift(enquiry);
     writeDb(db);
 
-    return NextResponse.json({ ok: true, id: enquiry.id }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, id: enquiry.id, referenceNumber },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json({ error: "Failed to submit enquiry." }, { status: 500 });
   }
@@ -92,7 +111,16 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Enquiry not found." }, { status: 404 });
     }
 
-    const validStatuses: EnquiryStatus[] = ["new", "in_review", "quoted", "closed"];
+    const validStatuses: EnquiryStatus[] = [
+      "new",
+      "contacted",
+      "in_review",
+      "quoted",
+      "accepted",
+      "declined",
+      "completed",
+      "closed",
+    ];
     const nextStatus = validStatuses.includes(body.status)
       ? (body.status as EnquiryStatus)
       : db.enquiries[idx].status;

@@ -1,32 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --bg-ivory: #FCFBF8;
-  --bg-alabaster: #F7F5F0;
-  --bg-alabaster-alt: #EFECE5;
-  --bg-charcoal: #141517;
-  --bg-charcoal-soft: #1F2125;
-  --accent-gold: #C59D3F;
-  --accent-gold-dark: #A67E26;
-  --accent-gold-soft: #E5D4A1;
-  --accent-gold-text: #B48A2C;
-  --border-hairline: #E6E0D3;
-  --text-primary: #141517;
-  --text-muted: #5A5F66;
+  /* Video-Matched Architectural Palette (derived from attached reference videos) */
+  --obsidian: #141517;
+  --obsidian-soft: #1C1E21;
+  --slate-dusk: #262F38;
+  --amber-gold: #D89A3C;
+  --amber-bright: #E5AC4E;
+  --amber-deep: #B57D28;
+  --clay-warm: #8F5E3F;
+  --alabaster: #F3F1EC;
+  --sandstone: #E5E0D7;
+  --hairline: #D4CFC5;
+  --arch-grey: #6B6862;
+  --pure-white: #FFFFFF;
+
+  /* Semantic aliases */
+  --charcoal: #141517;
+  --charcoal-soft: #1C1E21;
+  --accent: #D89A3C;
+  --accent-hover: #E5AC4E;
+  --surface-light: #F3F1EC;
+  --surface-white: #FFFFFF;
+  --border-light: #D4CFC5;
+  --text-dark: #141517;
+  --text-muted: #6B6862;
 }
 
 @theme inline {
-  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-serif: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-display: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-editorial: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: #F3F1EC;
+  color: #141517;
+  overflow-x: clip;
 }
 
-/* Accessible focus rings */
+body {
+  overflow-x: clip;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent-gold);
+  outline: 2px solid var(--amber-gold);
   outline-offset: 2px;
 }
 
@@ -45,64 +64,78 @@ html {
 }
 
 .font-display {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
 }
 
-/* Subtle champagne drafting grid for the luxury hero */
-.hero-drafting-grid {
-  background-color: #FCFBF8;
+.font-editorial {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+/* Subtle architectural masonry grid textures */
+.masonry-grid-dark {
+  background-color: #141517;
   background-image:
-    linear-gradient(to right, rgba(197, 157, 63, 0.075) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(197, 157, 63, 0.075) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 32px;
 }
 
-.blueprint-grid {
+.masonry-grid-light {
+  background-color: #F3F1EC;
   background-image:
-    linear-gradient(to right, rgba(197, 157, 63, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(197, 157, 63, 0.07) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, rgba(20, 21, 23, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 21, 23, 0.035) 1px, transparent 1px);
+  background-size: 64px 32px;
 }
 
-.blueprint-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(197, 157, 63, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(197, 157, 63, 0.06) 1px, transparent 1px);
-  background-size: 44px 44px;
-}
-
-/* Delicate CAD ruler tick strips */
-.cad-ruler-h {
-  background-image: repeating-linear-gradient(
-    to right,
-    rgba(197, 157, 63, 0.45) 0px,
-    rgba(197, 157, 63, 0.45) 1px,
-    transparent 1px,
-    transparent 7px
-  );
-}
-
-.cad-ruler-v {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(197, 157, 63, 0.45) 0px,
-    rgba(197, 157, 63, 0.45) 1px,
-    transparent 1px,
-    transparent 7px
-  );
-}
-
-/* Subtle custom scrollbar */
+/* Fine architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4F1EA;
+  background: #141517;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C4BCAB;
+  background: #3A3D42;
+  border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #141517;
+  background: #D89A3C;
+}
+
+/* Smooth glassmorphism utility */
+.glass-nav-dark {
+  background: rgba(20, 21, 23, 0.52);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.glass-nav-light {
+  background: rgba(243, 241, 236, 0.88);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(20, 21, 23, 0.1);
+}
+
+/* Subtle keyframes for hero particle drift */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1.2deg); }
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
+@keyframes scroll-line {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0.4; }
+  50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  51% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0.4; }
+}
+
+.animate-scroll-line {
+  animation: scroll-line 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }

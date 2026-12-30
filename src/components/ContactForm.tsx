@@ -56,7 +56,7 @@ export function ContactForm({
         role="status"
         className="py-10 px-6 bg-white border border-[#E6E0D3] text-center space-y-3"
       >
-        <div className="w-12 h-12 mx-auto rounded-full bg-[#141517] text-[#C59D3F] flex items-center justify-center">
+        <div className="w-12 h-12 mx-auto rounded-full bg-[#141517] text-[#B23A2B] flex items-center justify-center">
           <CheckCircle2 className="w-6 h-6" />
         </div>
         <h4 className="font-display text-2xl text-[#141517]">
@@ -79,7 +79,7 @@ export function ContactForm({
               website: "",
             });
           }}
-          className="text-xs uppercase tracking-[0.18em] text-[#141517] underline underline-offset-4 hover:text-[#B48A2C] cursor-pointer"
+          className="text-xs uppercase tracking-[0.18em] text-[#141517] underline underline-offset-4 hover:text-[#B23A2B] cursor-pointer"
         >
           Send another message
         </button>
@@ -216,7 +216,7 @@ export function ContactForm({
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center gap-3 bg-[#141517] hover:bg-[#C59D3F] text-white hover:text-[#141517] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] transition-colors disabled:opacity-60 cursor-pointer"
+        className="inline-flex items-center gap-3 bg-[#141517] hover:bg-[#B23A2B] text-white hover:text-[#141517] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] transition-colors disabled:opacity-60 cursor-pointer"
       >
         {submitting ? "Sending..." : "Send Inquiry"}
         <ArrowRight className="w-4 h-4" />

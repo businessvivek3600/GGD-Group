@@ -2,355 +2,613 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Menu,
   X,
   Phone,
   ArrowRight,
-  MessageCircle,
   ArrowUp,
+  ChevronDown,
+  MapPin,
+  ExternalLink,
   Home,
-  FolderKanban,
-  Wrench,
   Info,
-  FileSpreadsheet,
+  Hammer,
+  FolderKanban,
+  Images,
+  Mail,
+  FileText,
 } from "lucide-react";
 import { SiteContent } from "@/lib/types";
+import { GgdMonogram } from "./BrandMark";
 
 interface SiteShellProps {
   content: SiteContent;
-  onOpenQuote: (service?: string) => void;
+  onOpenQuote?: (service?: string) => void;
+  /** When true, starts transparent dark-glass over a full-screen dark hero */
+  transparentHero?: boolean;
   children: React.ReactNode;
 }
 
-const NAV_LINKS = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/projects", label: "Projects", icon: FolderKanban },
-  { href: "/services", label: "Services", icon: Wrench },
-  { href: "/about", label: "About", icon: Info },
-  { href: "/contact", label: "Contact", icon: Phone },
+const PRIMARY_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services", hasMega: true },
+  { href: "/projects", label: "Projects" },
+  { href: "/service-areas", label: "Areas" },
+  { href: "/contact", label: "Contact" },
+];
+
+const MEGA_SERVICES = [
+  {
+    slug: "residential-bricklaying",
+    title: "Residential Bricklaying",
+    desc: "New homes, facades & domestic masonry",
+    image: "/images/ggd-residence-dusk.jpg",
+  },
+  {
+    slug: "commercial-bricklaying",
+    title: "Commercial Bricklaying",
+    desc: "Developments & business properties",
+    image: "/images/ggd-commercial-brick.jpg",
+  },
+  {
+    slug: "brick-veneer-construction",
+    title: "Brick Veneer",
+    desc: "External veneer & cavity detailing",
+    image: "/images/ggd-wall-rising.jpg",
+  },
+  {
+    slug: "blocklaying",
+    title: "Blocklaying",
+    desc: "Structural CMU concrete blockwork",
+    image: "/images/ggd-blockwork.jpg",
+  },
+  {
+    slug: "brick-boundary-walls",
+    title: "Boundary Walls & Piers",
+    desc: "Front walls, enclosures & pillars",
+    image: "/images/ggd-boundary-wall.jpg",
+  },
+  {
+    slug: "brick-repairs-and-restoration",
+    title: "Repairs & Repointing",
+    desc: "Matched restoration & mortar renewal",
+    image: "/images/ggd-bricklayer-craft.jpg",
+  },
 ];
 
 const FOOTER_SERVICES = [
-  { slug: "residential-construction", label: "Residential Construction" },
-  { slug: "commercial-construction", label: "Commercial Construction" },
-  { slug: "building-construction", label: "Building Construction" },
-  { slug: "renovation-remodeling", label: "Renovation & Remodeling" },
-  { slug: "civil-engineering", label: "Civil Engineering" },
-  { slug: "general-contracting", label: "General Contracting" },
+  { label: "Residential Bricklaying", href: "/services/residential-bricklaying" },
+  { label: "Commercial Bricklaying", href: "/services/commercial-bricklaying" },
+  { label: "Brick Veneer Construction", href: "/services/brick-veneer-construction" },
+  { label: "Blocklaying", href: "/services/blocklaying" },
+  { label: "Architectural Brickwork", href: "/services/architectural-brickwork" },
+  { label: "Brick Boundary Walls", href: "/services/brick-boundary-walls" },
+  { label: "Brick Repairs & Restoration", href: "/services/brick-repairs-and-restoration" },
+  { label: "Brick Repointing", href: "/services/brick-repointing" },
 ];
 
-function GgdHexMonogram({ className = "w-9 h-9" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 44 44"
-      className={className}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        d="M22 3L39 12.8V31.2L22 41L5 31.2V12.8L22 3Z"
-        stroke="#C59D3F"
-        strokeWidth="2"
-      />
-      <path
-        d="M22 7.5L35 15V29L22 36.5L9 29V15L22 7.5Z"
-        stroke="#C59D3F"
-        strokeWidth="0.9"
-        strokeOpacity="0.45"
-      />
-      {/* Stylized architectural GG */}
-      <path
-        d="M19.5 16.5H14.5C13.7 16.5 13 17.2 13 18V26C13 26.8 13.7 27.5 14.5 27.5H19.5V22.5H16.8"
-        stroke="#C59D3F"
-        strokeWidth="2"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <path
-        d="M24.5 16.5H29.5C30.3 16.5 31 17.2 31 18V26C31 26.8 30.3 27.5 29.5 27.5H24.5V22.5H27.2"
-        stroke="#C59D3F"
-        strokeWidth="2"
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-      />
-      <path d="M22 13V31" stroke="#C59D3F" strokeWidth="1" strokeOpacity="0.6" />
-    </svg>
-  );
-}
+const FOOTER_AREAS = [
+  "Park Ridge",
+  "Logan",
+  "Brisbane",
+  "South Brisbane",
+  "Browns Plains",
+  "Greenbank",
+  "Jimboomba",
+  "Springfield",
+];
 
-export function SiteShell({ content, onOpenQuote, children }: SiteShellProps) {
+export function SiteShell({
+  content,
+  onOpenQuote,
+  transparentHero = false,
+  children,
+}: SiteShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const megaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => setScrolled(window.scrollY > 48);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (megaRef.current && !megaRef.current.contains(e.target as Node)) {
+        setMegaOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, []);
+
+  useEffect(() => {
     if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
+    const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMobileOpen(false);
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
     };
   }, [mobileOpen]);
 
-  const whatsappUrl = `https://wa.me/${content.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(
-    "Hello GGD GROUP PTY LTD, I would like to enquire about a construction project."
-  )}`;
+  const useDarkChrome = transparentHero && !scrolled;
+  const hasPhone = Boolean(content.phoneDisplay && content.phoneHref);
+  const mapsUrl =
+    content.googleMapsUrl || "https://maps.app.goo.gl/quAjANc5wnw5mPnM8";
+
+  const handleQuote = () => {
+    if (onOpenQuote) {
+      onOpenQuote();
+    }
+  };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FCFBF8] text-[#141517]">
-      {/* Sticky Luxury Ivory Header */}
-      <header
-        className={`sticky top-0 z-40 transition-all duration-300 border-b ${
-          scrolled
-            ? "bg-[#FCFBF8]/98 backdrop-blur-md border-[#DDD6C7] shadow-[0_8px_28px_rgba(20,21,23,0.05)]"
-            : "bg-[#FCFBF8]/95 backdrop-blur-sm border-[#EAE4D7]"
-        }`}
-      >
+    <div className="min-h-screen flex flex-col bg-[#F3F1EC] text-[#141517]">
+      {/* Floating Architectural Pill Header (inspired by attached reference video) */}
+      <header className="fixed top-0 left-0 right-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
         <div
-          className={`max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-4 transition-[height] duration-300 ${
-            scrolled ? "h-[72px]" : "h-20"
+          className={`pointer-events-auto max-w-[1380px] mx-auto rounded-full px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-4 transition-all duration-300 ${
+            useDarkChrome
+              ? "glass-nav-dark text-white shadow-[0_12px_40px_rgba(0,0,0,0.28)]"
+              : "glass-nav-light text-[#141517] shadow-[0_12px_32px_rgba(20,21,23,0.08)]"
           }`}
         >
-          {/* Hexagonal Gold Monogram Brand Mark with Flanked Subtitle */}
-          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
-            <GgdHexMonogram className="w-9 h-9 sm:w-10 sm:h-10 transition-transform duration-300 group-hover:scale-105" />
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 group pl-1">
+            <GgdMonogram
+              className="w-8 h-8 sm:w-9 sm:h-9 transition-transform duration-300 group-hover:scale-105"
+              variant={useDarkChrome ? "dark" : "light"}
+            />
             <div className="leading-none">
-              <span className="block font-display text-[19px] sm:text-[22px] font-semibold tracking-[0.06em] text-[#141517]">
+              <span
+                className={`block font-display text-sm sm:text-[15px] font-bold tracking-[0.06em] uppercase ${
+                  useDarkChrome ? "text-white" : "text-[#141517]"
+                }`}
+              >
                 {content.companyName}
               </span>
-              <span className="flex items-center gap-1.5 mt-1 text-[8px] sm:text-[9px] font-medium uppercase tracking-[0.2em] text-[#6B6F76]">
-                <span className="w-2.5 sm:w-3 h-[1px] bg-[#C59D3F]" aria-hidden="true" />
-                <span>Building &amp; Construction</span>
-                <span className="w-2.5 sm:w-3 h-[1px] bg-[#C59D3F]" aria-hidden="true" />
+              <span
+                className={`block text-[8.5px] sm:text-[9px] font-medium uppercase tracking-[0.2em] mt-0.5 ${
+                  useDarkChrome ? "text-[#E5AC4E]" : "text-[#8F5E3F]"
+                }`}
+              >
+                Bricklaying &amp; Masonry
               </span>
             </div>
           </Link>
 
-          {/* Centered Desktop Navigation with Gold Dot Indicators */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-9">
-            {NAV_LINKS.map((link) => {
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Primary"
+            className="hidden lg:flex items-center gap-1 relative"
+            ref={megaRef}
+          >
+            {PRIMARY_LINKS.map((link) => {
               const active =
                 link.href === "/"
                   ? pathname === "/"
                   : pathname.startsWith(link.href);
+
+              if (link.hasMega) {
+                return (
+                  <div key={link.href} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setMegaOpen((o) => !o)}
+                      aria-expanded={megaOpen}
+                      className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-[11.5px] font-medium tracking-[0.06em] transition-colors cursor-pointer ${
+                        active || megaOpen
+                          ? useDarkChrome
+                            ? "text-[#E5AC4E] bg-white/10"
+                            : "text-[#141517] bg-[#141517]/8"
+                          : useDarkChrome
+                            ? "text-white/82 hover:text-white hover:bg-white/8"
+                            : "text-[#45433F] hover:text-[#141517] hover:bg-[#141517]/5"
+                      }`}
+                    >
+                      {link.label}
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          megaOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence>
+                      {megaOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute left-1/2 -translate-x-1/2 top-[calc(100%+14px)] w-[660px] rounded-2xl bg-[#141517]/96 backdrop-blur-2xl border border-white/12 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.45)] text-white"
+                        >
+                          <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                            <span className="text-[10px] uppercase tracking-[0.22em] text-[#D89A3C] font-semibold">
+                              Bricklaying &amp; Masonry Services
+                            </span>
+                            <Link
+                              href="/services"
+                              onClick={() => setMegaOpen(false)}
+                              className="inline-flex items-center gap-1 text-[11px] text-white/75 hover:text-[#E5AC4E] transition-colors"
+                            >
+                              View All 12 Services <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            {MEGA_SERVICES.map((srv) => (
+                              <Link
+                                key={srv.slug}
+                                href={`/services/${srv.slug}`}
+                                onClick={() => setMegaOpen(false)}
+                                className="group flex items-center gap-3 p-2 rounded-xl hover:bg-white/6 transition-colors"
+                              >
+                                <div className="w-16 h-12 rounded-lg overflow-hidden shrink-0 bg-[#1C1E21]">
+                                  <img
+                                    src={srv.image}
+                                    alt={srv.title}
+                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-[12.5px] font-medium text-white group-hover:text-[#E5AC4E] transition-colors truncate">
+                                    {srv.title}
+                                  </p>
+                                  <p className="text-[10.5px] text-white/55 truncate">
+                                    {srv.desc}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative text-[11px] uppercase tracking-[0.2em] font-semibold transition-colors py-1.5 flex flex-col items-center ${
+                  className={`relative px-3.5 py-2 rounded-full text-[11.5px] font-medium tracking-[0.06em] transition-colors ${
                     active
-                      ? "text-[#141517]"
-                      : "text-[#5A5F66] hover:text-[#141517]"
+                      ? useDarkChrome
+                        ? "text-[#E5AC4E] bg-white/10"
+                        : "text-[#141517] bg-[#141517]/8 font-semibold"
+                      : useDarkChrome
+                        ? "text-white/82 hover:text-white hover:bg-white/8"
+                        : "text-[#45433F] hover:text-[#141517] hover:bg-[#141517]/5"
                   }`}
                 >
-                  <span>{link.label}</span>
-                  <span
-                    className={`mt-1 w-1 h-1 rounded-full transition-opacity ${
-                      active
-                        ? "bg-[#C59D3F] opacity-100 scale-125"
-                        : "bg-[#C59D3F] opacity-50"
-                    }`}
-                  />
+                  {link.label}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Actions */}
-          <div className="hidden lg:flex items-center gap-5 shrink-0">
-            <a
-              href={`tel:${content.phoneHref}`}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-[#141517] hover:text-[#B48A2C] transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#C59D3F]" aria-hidden="true" />
-              <span>{content.phoneDisplay}</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => onOpenQuote()}
-              className="inline-flex items-center gap-2.5 rounded-md bg-[#181A1D] hover:bg-[#C59D3F] text-white px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] shadow-sm transition-colors cursor-pointer"
-            >
-              <span>Free Quote</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#E5D4A1]" aria-hidden="true" />
-            </button>
+          {/* Desktop Right CTA */}
+          <div className="hidden lg:flex items-center gap-2 shrink-0 pr-0.5">
+            {hasPhone && (
+              <a
+                href={`tel:${content.phoneHref}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-medium tracking-[0.04em] transition-colors ${
+                  useDarkChrome
+                    ? "text-white/85 hover:text-white"
+                    : "text-[#141517] hover:text-[#8F5E3F]"
+                }`}
+              >
+                <Phone className="w-3.5 h-3.5 text-[#D89A3C]" />
+                <span>{content.phoneDisplay}</span>
+              </a>
+            )}
+            {onOpenQuote ? (
+              <button
+                type="button"
+                onClick={handleQuote}
+                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.04em] transition-all duration-200 cursor-pointer ${
+                  useDarkChrome
+                    ? "bg-[#D89A3C] hover:bg-[#E5AC4E] text-[#141517]"
+                    : "bg-[#141517] hover:bg-[#D89A3C] text-white hover:text-[#141517]"
+                }`}
+              >
+                Get a Quote
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <Link
+                href="/quote"
+                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[11.5px] font-semibold tracking-[0.04em] transition-all duration-200 ${
+                  useDarkChrome
+                    ? "bg-[#D89A3C] hover:bg-[#E5AC4E] text-[#141517]"
+                    : "bg-[#141517] hover:bg-[#D89A3C] text-white hover:text-[#141517]"
+                }`}
+              >
+                Get a Quote
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-side-nav"
-            className={`lg:hidden w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-              mobileOpen
-                ? "bg-[#181A1D] border-[#C59D3F] text-[#DFC276]"
-                : "bg-white/90 border-[#E6E0D3] text-[#141517] hover:border-[#C59D3F]"
-            }`}
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile Compact Quote Pill (no hamburger menu icon) */}
+          <div className="lg:hidden shrink-0 pr-0.5">
+            {onOpenQuote ? (
+              <button
+                type="button"
+                onClick={handleQuote}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer ${
+                  useDarkChrome
+                    ? "bg-[#D89A3C] text-[#141517]"
+                    : "bg-[#141517] text-white"
+                }`}
+              >
+                Quote
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            ) : (
+              <Link
+                href="/quote"
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+                  useDarkChrome
+                    ? "bg-[#D89A3C] text-[#141517]"
+                    : "bg-[#141517] text-white"
+                }`}
+              >
+                Quote
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Floating Vertical Side Pill Navigation Dock (Always Visible on Mobile & Tablet) */}
-      {mobileOpen && (
-        <div
-          onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 bg-[#141517]/20 backdrop-blur-[2px] lg:hidden"
-          aria-hidden="true"
-        />
-      )}
-
+      {/* Mobile Floating Side Icon Rail (NO admin option) */}
       <nav
-        id="mobile-side-nav"
-        aria-label="Mobile side navigation"
-        className="fixed right-2.5 top-1/2 -translate-y-1/2 z-50 lg:hidden"
+        aria-label="Mobile quick navigation"
+        className="lg:hidden fixed right-2.5 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-1.5 rounded-full bg-[#141517]/86 backdrop-blur-xl border border-white/15 p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.38)]"
       >
-        <div className="bg-[#FCFBF8]/95 backdrop-blur-md border border-[#E6E0D3] rounded-full p-1.5 shadow-[0_14px_36px_rgba(20,21,23,0.16)] flex flex-col items-center gap-2">
-          {NAV_LINKS.map((link) => {
-            const Icon = link.icon;
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                aria-label={link.label}
-                aria-current={active ? "page" : undefined}
-                className="group relative flex items-center justify-center"
-              >
-                {/* Expanded Label Pill (shown when header menu toggle is open) */}
-                {mobileOpen && (
-                  <span
-                    className={`absolute right-[52px] whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] shadow-sm border transition-colors ${
-                      active
-                        ? "bg-[#181A1D] text-[#DFC276] border-[#C59D3F]/50"
-                        : "bg-white/95 text-[#141517] border-[#E6E0D3]"
-                    }`}
-                  >
-                    {link.label}
-                  </span>
-                )}
-
-                <span
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
-                    active
-                      ? "bg-[#C59D3F] text-white shadow-[0_6px_14px_rgba(197,157,63,0.42)]"
-                      : "bg-[#F4F1EA] text-[#141517] hover:bg-[#EAE3D5]"
-                  }`}
-                >
-                  <Icon className="w-[16px] h-[16px]" strokeWidth={1.8} />
-                </span>
-              </Link>
-            );
-          })}
-
-          {/* Free Quote Shortcut */}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onOpenQuote();
-            }}
-            aria-label="Get a Free Quote"
-            className="group relative flex items-center justify-center cursor-pointer"
-          >
-            {mobileOpen && (
-              <span className="absolute right-[50px] whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] shadow-sm border bg-[#C59D3F] text-white border-[#C59D3F]">
-                Free Quote
-              </span>
-            )}
-            <span className="relative w-9 h-9 rounded-full bg-[#181A1D] text-[#DFC276] hover:bg-[#C59D3F] hover:text-white flex items-center justify-center shadow-md transition-colors">
-              <FileSpreadsheet className="w-[16px] h-[16px]" strokeWidth={1.8} />
-            </span>
-          </button>
-        </div>
+        {[
+          { href: "/", label: "Home", icon: Home },
+          { href: "/about", label: "About", icon: Info },
+          { href: "/services", label: "Services", icon: Hammer },
+          { href: "/projects", label: "Projects", icon: FolderKanban },
+          { href: "/gallery", label: "Gallery", icon: Images },
+          { href: "/contact", label: "Contact", icon: Mail },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === "/"
+              ? pathname === "/"
+              : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-label={item.label}
+              title={item.label}
+              className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                active
+                  ? "bg-[#D89A3C] text-[#141517] shadow-[0_6px_16px_rgba(216,154,60,0.45)]"
+                  : "text-white/80 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              <Icon className="w-4 h-4" strokeWidth={active ? 2.2 : 1.75} />
+            </Link>
+          );
+        })}
+        <div className="w-5 h-[1px] bg-white/15 my-0.5" />
+        <Link
+          href="/quote"
+          aria-label="Request a Quote"
+          title="Request a Quote"
+          className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+            pathname.startsWith("/quote")
+              ? "bg-[#E5AC4E] text-[#141517]"
+              : "bg-white/12 text-[#E5AC4E] hover:bg-[#D89A3C] hover:text-[#141517]"
+          }`}
+        >
+          <FileText className="w-4 h-4" strokeWidth={2} />
+        </Link>
       </nav>
 
-      {/* Main Content */}
+      {/* Full-Screen Animated Mobile Menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28 }}
+            className="fixed inset-0 z-50 bg-[#141517] text-white flex flex-col justify-between p-6 overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5"
+              >
+                <GgdMonogram className="w-9 h-9" variant="dark" />
+                <div>
+                  <span className="block font-display text-sm font-bold tracking-[0.08em] uppercase">
+                    {content.companyName}
+                  </span>
+                  <span className="block text-[9px] uppercase tracking-[0.2em] text-[#D89A3C]">
+                    Park Ridge QLD 4125
+                  </span>
+                </div>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#D89A3C] hover:text-[#141517] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile" className="my-10 flex flex-col gap-1">
+              {[
+                { href: "/", label: "Home" },
+                { href: "/about", label: "About Us" },
+                { href: "/services", label: "Our Services" },
+                { href: "/projects", label: "Selected Work" },
+                { href: "/process", label: "Our Process" },
+                { href: "/gallery", label: "Gallery" },
+                { href: "/service-areas", label: "Service Areas" },
+                { href: "/faq", label: "FAQs" },
+                { href: "/contact", label: "Contact" },
+              ].map((item, idx) => (
+                <motion.div
+                  key={item.href}
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 * idx, duration: 0.3 }}
+                >
+                  <Link
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between py-3 border-b border-white/10 font-display text-2xl font-medium tracking-tight text-white/90 hover:text-[#E5AC4E] transition-colors"
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-[11px] font-sans text-white/35">
+                      0{idx + 1}
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
+            </nav>
+
+            <div className="space-y-3">
+              <Link
+                href="/quote"
+                onClick={() => setMobileOpen(false)}
+                className="w-full rounded-full bg-[#D89A3C] hover:bg-[#E5AC4E] text-[#141517] py-4 text-xs font-bold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                Request a Quote
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full rounded-full border border-white/20 text-white/80 py-3.5 text-xs uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2"
+              >
+                <MapPin className="w-3.5 h-3.5 text-[#D89A3C]" />
+                {content.address}, {content.suburbStatePostcode}
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Page Body */}
       <main id="main-content" className="flex-1">
         {children}
       </main>
 
-      {/* Obsidian Charcoal Architectural Footer */}
+      {/* Luxury Dark Architectural Footer */}
       <footer className="bg-[#141517] text-white border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-4 space-y-4">
+        {/* Top Editorial Statement Band */}
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 pt-16 sm:pt-20 pb-12 border-b border-white/10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <div>
+              <p className="text-[10.5px] uppercase tracking-[0.24em] text-[#D89A3C] font-semibold mb-4">
+                GGD GROUP PTY LTD · PARK RIDGE QLD
+              </p>
+              <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl font-medium tracking-[-0.03em] leading-[0.98] text-white">
+                Built Brick <span className="font-editorial italic font-normal text-[#E5AC4E]">by</span> Brick.
+              </h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/quote"
+                className="inline-flex items-center gap-2 rounded-full bg-[#D89A3C] hover:bg-[#E5AC4E] text-[#141517] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                Request a Quote
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 hover:border-[#D89A3C] text-white px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                Contact Us
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Link Columns */}
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3">
-              <GgdHexMonogram className="w-10 h-10 shrink-0" />
+              <GgdMonogram className="w-10 h-10 shrink-0" variant="dark" />
               <div>
-                <p className="font-display text-xl tracking-[0.1em] font-semibold">
+                <p className="font-display text-lg font-bold tracking-[0.04em]">
                   {content.legalName}
                 </p>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-[#DFC276]">
-                  Construction &amp; Building Services
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#D89A3C]">
+                  Bricklaying &amp; Masonry
                 </p>
               </div>
             </div>
-            <p className="text-sm text-white/65 leading-relaxed max-w-sm">
-              Delivering architectural residential builds, commercial
-              construction, structural renovations, civil engineering, and
-              general contracting across Park Ridge and South East Queensland.
+            <p className="text-sm text-white/60 leading-relaxed max-w-sm">
+              Dedicated exclusively to bricklaying, blockwork, brick veneer,
+              architectural brickwork, boundary walls, repairs and repointing
+              across South East Queensland.
             </p>
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-xs text-white/75 hover:text-[#E5AC4E] transition-colors"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#D89A3C]" />
+              <span>
+                {content.address}, {content.suburbStatePostcode}, {content.country}
+              </span>
+              <ExternalLink className="w-3 h-3 opacity-60" />
+            </a>
           </div>
 
-          <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#DFC276] font-semibold">
-              Company
+          <div className="lg:col-span-2 space-y-3.5">
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-white/45">
+              Pages
             </h4>
-            <ul className="space-y-2 text-sm text-white/70">
-              {NAV_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="hover:text-[#DFC276] transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/admin"
-                  className="hover:text-[#DFC276] transition-colors text-white/45"
-                >
-                  Admin Portal
-                </Link>
-              </li>
+            <ul className="space-y-2.5 text-sm text-white/75">
+              <li><Link href="/" className="hover:text-[#E5AC4E] transition-colors">Home</Link></li>
+              <li><Link href="/about" className="hover:text-[#E5AC4E] transition-colors">About Us</Link></li>
+              <li><Link href="/services" className="hover:text-[#E5AC4E] transition-colors">Our Services</Link></li>
+              <li><Link href="/projects" className="hover:text-[#E5AC4E] transition-colors">Projects</Link></li>
+              <li><Link href="/process" className="hover:text-[#E5AC4E] transition-colors">Our Process</Link></li>
+              <li><Link href="/gallery" className="hover:text-[#E5AC4E] transition-colors">Gallery</Link></li>
+              <li><Link href="/faq" className="hover:text-[#E5AC4E] transition-colors">FAQs</Link></li>
+              <li><Link href="/contact" className="hover:text-[#E5AC4E] transition-colors">Contact</Link></li>
             </ul>
           </div>
 
-          <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#DFC276] font-semibold">
+          <div className="lg:col-span-3 space-y-3.5">
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-white/45">
               Services
             </h4>
-            <ul className="space-y-2 text-sm text-white/70">
+            <ul className="space-y-2.5 text-sm text-white/75">
               {FOOTER_SERVICES.map((srv) => (
-                <li key={srv.slug}>
-                  <Link
-                    href={`/services#${srv.slug}`}
-                    className="hover:text-[#DFC276] transition-colors"
-                  >
+                <li key={srv.href}>
+                  <Link href={srv.href} className="hover:text-[#E5AC4E] transition-colors">
                     {srv.label}
                   </Link>
                 </li>
@@ -358,71 +616,63 @@ export function SiteShell({ content, onOpenQuote, children }: SiteShellProps) {
             </ul>
           </div>
 
-          <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-[11px] uppercase tracking-[0.22em] text-[#DFC276] font-semibold">
-              Head Office
+          <div className="lg:col-span-3 space-y-3.5">
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-white/45">
+              Service Areas
             </h4>
-            <div className="text-sm text-white/70 space-y-1.5">
-              <p>
-                {content.address}, {content.suburbStatePostcode}
-              </p>
-              <p>{content.country}</p>
-              <p className="pt-2">
-                <a
-                  href={`tel:${content.phoneHref}`}
-                  className="hover:text-[#DFC276] transition-colors"
+            <div className="flex flex-wrap gap-2">
+              {FOOTER_AREAS.map((area) => (
+                <Link
+                  key={area}
+                  href="/service-areas"
+                  className="text-xs text-white/70 hover:text-[#141517] hover:bg-[#D89A3C] border border-white/12 px-2.5 py-1 rounded-full transition-colors"
                 >
-                  {content.phoneDisplay}
-                </a>
-              </p>
-              <p>
-                <a
-                  href={`mailto:${content.email}`}
-                  className="hover:text-[#DFC276] transition-colors break-all"
-                >
-                  {content.email}
-                </a>
-              </p>
-              <p className="text-xs text-white/45 pt-1 leading-relaxed">
-                {content.businessHours}
-              </p>
+                  {area}
+                </Link>
+              ))}
+            </div>
+            <div className="pt-4 space-y-1.5 text-xs text-white/55">
+              <p>{content.businessHours}</p>
+              {hasPhone && (
+                <p>
+                  <a href={`tel:${content.phoneHref}`} className="text-white/80 hover:text-[#E5AC4E]">
+                    {content.phoneDisplay}
+                  </a>
+                </p>
+              )}
+              {content.email && (
+                <p>
+                  <a href={`mailto:${content.email}`} className="text-white/80 hover:text-[#E5AC4E]">
+                    {content.email}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         </div>
 
+        {/* Bottom Legal Bar */}
         <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-5 pb-20 sm:py-5 sm:pr-44 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-white/45">
-            <span>
-              © {new Date().getFullYear()} {content.legalName}. All Rights Reserved.
-            </span>
-            <div className="flex items-center gap-5">
-              <span>Park Ridge QLD 4125 · Australia</span>
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                aria-label="Back to top"
-                className="inline-flex items-center gap-1.5 text-white/65 hover:text-[#DFC276] transition-colors cursor-pointer"
-              >
-                Top <ArrowUp className="w-3.5 h-3.5" />
-              </button>
+          <div className="max-w-[1380px] mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11.5px] text-white/45">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-5 gap-y-2">
+              <span>© {new Date().getFullYear()} {content.legalName}. All rights reserved.</span>
+              <Link href="/privacy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-white transition-colors">
+                Terms &amp; Conditions
+              </Link>
             </div>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="inline-flex items-center gap-1.5 text-white/65 hover:text-[#E5AC4E] transition-colors cursor-pointer"
+            >
+              Back to Top <ArrowUp className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </footer>
-
-      {/* Floating Pill WhatsApp Quick Enquiry (matches reference theme) */}
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp Enquiry"
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 group flex items-center gap-2 rounded-full bg-[#181A1D] hover:bg-[#C59D3F] text-white border border-[#C59D3F]/75 px-3.5 py-2.5 sm:px-4 shadow-[0_10px_28px_rgba(20,21,23,0.28)] transition-all duration-300"
-      >
-        <MessageCircle className="w-4 h-4 text-[#DFC276] group-hover:text-white transition-colors" />
-        <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em]">
-          WhatsApp
-        </span>
-      </a>
     </div>
   );
 }

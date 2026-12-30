@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Manrope, Cormorant_Garamond, Inter } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap",
+});
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-cormorant",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-sans",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -24,24 +31,30 @@ const SITE_URL =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "GGD GROUP PTY LTD | Luxury Construction & Building Services QLD",
+    default: "GGD GROUP PTY LTD | Architectural Bricklaying & Masonry — Park Ridge QLD",
     template: "%s | GGD GROUP PTY LTD",
   },
   description:
-    "GGD GROUP PTY LTD is a premier construction and building services company based in Park Ridge QLD 4125, Australia. Residential & commercial construction, civil engineering, renovations, architecture & general contracting.",
+    "GGD GROUP PTY LTD delivers precision bricklaying, blockwork, architectural brickwork, brick veneer, boundary walls, repointing, and masonry repairs across Park Ridge, Logan, and Greater Brisbane, Queensland.",
   keywords: [
+    "Bricklayers Park Ridge",
+    "Bricklaying Park Ridge",
+    "Bricklayers Logan",
+    "Bricklaying Brisbane",
+    "Residential bricklaying Queensland",
+    "Commercial bricklaying Brisbane",
+    "Blocklaying Queensland",
+    "Brickwork contractors Brisbane",
+    "Architectural brickwork Australia",
     "GGD GROUP PTY LTD",
-    "Construction Company Park Ridge QLD",
-    "Residential Construction Queensland",
-    "Commercial Construction Brisbane",
-    "Renovation and Remodeling QLD",
-    "Civil Engineering Park Ridge",
-    "General Contracting Queensland",
   ],
+  alternates: {
+    canonical: SITE_URL,
+  },
   openGraph: {
-    title: "GGD GROUP PTY LTD | Building Your Vision, Creating Your Future.",
+    title: "GGD GROUP PTY LTD — Built Brick by Brick. Crafted to Last.",
     description:
-      "Premier residential, commercial, renovation, civil engineering, and architectural building services in Park Ridge QLD 4125, Australia.",
+      "Architectural bricklaying, blockwork, and masonry craftsmanship in Park Ridge QLD 4125, Australia.",
     url: SITE_URL,
     siteName: "GGD GROUP PTY LTD",
     type: "website",
@@ -49,9 +62,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "GGD GROUP PTY LTD | Building Your Vision, Creating Your Future.",
+    title: "GGD GROUP PTY LTD | Bricklaying & Masonry Craftsmanship",
     description:
-      "Luxury residential & commercial construction, renovations, civil engineering & general contracting in Park Ridge QLD 4125, Australia.",
+      "Built Brick by Brick. Crafted to Last. Residential and commercial bricklaying & masonry in Queensland.",
   },
 };
 
@@ -60,40 +73,50 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "HomeAndConstructionBusiness",
+    name: "GGD GROUP PTY LTD",
+    description:
+      "Specialist bricklaying, blockwork, architectural brickwork, and masonry services based in Park Ridge, Queensland.",
+    url: SITE_URL,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "20 Mexicanus Dr",
+      addressLocality: "Park Ridge",
+      addressRegion: "QLD",
+      postalCode: "4125",
+      addressCountry: "AU",
+    },
+    hasMap: "https://maps.app.goo.gl/quAjANc5wnw5mPnM8",
+    areaServed: [
+      "Park Ridge",
+      "Logan",
+      "Brisbane",
+      "South Brisbane",
+      "Browns Plains",
+      "Greenbank",
+      "Jimboomba",
+      "Springfield",
+    ],
+  };
+
   return (
     <html
-      lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} scroll-smooth`}
+      lang="en-AU"
+      className={`${manrope.variable} ${cormorant.variable} ${inter.variable} scroll-smooth`}
     >
-      <body className="min-h-screen bg-[#FCFBF8] text-[#141517] font-sans antialiased selection:bg-[#C59D3F] selection:text-white">
+      <body className="min-h-screen bg-[#F3F1EC] text-[#141517] font-sans antialiased selection:bg-[#D89A3C] selection:text-[#141517]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+        />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#121417] focus:text-[#EAB308] focus:px-4 focus:py-2.5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.18em]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:bg-[#D89A3C] focus:text-[#141517] focus:px-4 focus:py-2.5 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.16em] focus:rounded-full"
         >
           Skip to main content
         </a>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "GeneralContractor",
-              name: "GGD GROUP PTY LTD",
-              description:
-                "Construction and building services company in Park Ridge QLD 4125, Australia specializing in residential construction, commercial construction, renovations, civil engineering, architecture & planning, and general contracting.",
-              address: {
-                "@type": "PostalAddress",
-                streetAddress: "20 Mexicanus Dr",
-                addressLocality: "Park Ridge",
-                addressRegion: "QLD",
-                postalCode: "4125",
-                addressCountry: "AU",
-              },
-              areaServed: "South East Queensland, Australia",
-              url: "https://ggdgroup.com.au",
-            }),
-          }}
-        />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
