@@ -17,34 +17,45 @@ export default function AppleIcon() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
+          padding: 28,
           background: "#141517",
           borderRadius: 36,
-          border: "8px solid #C59D3F",
+          border: "6px solid #D89A3C",
         }}
       >
+        {/* Interlocking brick-bond monogram */}
         <div
           style={{
-            color: "#F5D061",
-            fontSize: 78,
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            lineHeight: 1,
-            fontFamily: "Georgia, serif",
+            display: "flex",
+            flexDirection: "column",
+            gap: 10,
+            width: "100%",
           }}
         >
-          GG
+          <div style={{ display: "flex", gap: 8, width: "100%", height: 24 }}>
+            <div style={{ flex: 2, background: "#E5AC4E", borderRadius: 4 }} />
+            <div style={{ flex: 1, background: "#FFFFFF", borderRadius: 4 }} />
+          </div>
+          <div style={{ display: "flex", gap: 8, width: "100%", height: 24 }}>
+            <div style={{ flex: 1, background: "#FFFFFF", borderRadius: 4 }} />
+            <div style={{ flex: 2, background: "#D89A3C", borderRadius: 4 }} />
+          </div>
+          <div style={{ display: "flex", gap: 8, width: "100%", height: 24 }}>
+            <div style={{ flex: 2, background: "#E5AC4E", borderRadius: 4 }} />
+            <div style={{ flex: 1, background: "#FFFFFF", borderRadius: 4 }} />
+          </div>
         </div>
         <div
           style={{
             color: "#FFFFFF",
-            fontSize: 16,
-            fontWeight: 600,
-            letterSpacing: "0.28em",
-            marginTop: 8,
+            fontSize: 22,
+            fontWeight: 700,
+            letterSpacing: "0.26em",
+            marginTop: 18,
             fontFamily: "sans-serif",
           }}
         >
-          GROUP
+          GGD
         </div>
       </div>
     ),
