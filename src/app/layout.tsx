@@ -18,15 +18,14 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://ggd-group.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "GGD GROUP PTY LTD | Luxury Construction & Building Services QLD",
     template: "%s | GGD GROUP PTY LTD",
-  },
-  icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
-    shortcut: ["/favicon.svg"],
-    apple: [{ url: "/favicon.svg", type: "image/svg+xml" }],
   },
   description:
     "GGD GROUP PTY LTD is a premier construction and building services company based in Park Ridge QLD 4125, Australia. Residential & commercial construction, civil engineering, renovations, architecture & general contracting.",
@@ -42,9 +41,17 @@ export const metadata: Metadata = {
   openGraph: {
     title: "GGD GROUP PTY LTD | Building Your Vision, Creating Your Future.",
     description:
-      "Premier residential, commercial, civil engineering, and architectural building services in Park Ridge QLD 4125, Australia.",
+      "Premier residential, commercial, renovation, civil engineering, and architectural building services in Park Ridge QLD 4125, Australia.",
+    url: SITE_URL,
+    siteName: "GGD GROUP PTY LTD",
     type: "website",
     locale: "en_AU",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GGD GROUP PTY LTD | Building Your Vision, Creating Your Future.",
+    description:
+      "Luxury residential & commercial construction, renovations, civil engineering & general contracting in Park Ridge QLD 4125, Australia.",
   },
 };
 
